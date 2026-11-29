@@ -1,7 +1,25 @@
 {
-  "generated_at": "2026-11-22T16:05:35Z",
-  "count": 35,
+  "generated_at": "2026-11-29T16:50:32Z",
+  "count": 36,
   "weeks": [
+    {
+      "week": "2026-W48",
+      "data_date": "2026-11-29",
+      "run_ts": "2026-11-29T16:50:32.247068Z",
+      "data_file": "tii_data_weekly_2026-W48.json",
+      "brief_file": "archive/tii_brief_2026-W48.md",
+      "brief_intro": "",
+      "totals": {
+        "ok": 36,
+        "warn": 5,
+        "alert": 1,
+        "error": 1,
+        "manual": 15
+      },
+      "alerts": [
+        "Grocery Price Inflation (Food CPI) (201.6 CPI index (2002=100))"
+      ]
+    },
     {
       "week": "2026-W47",
       "data_date": "2026-11-22",
