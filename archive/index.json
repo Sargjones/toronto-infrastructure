@@ -1,7 +1,27 @@
 {
-  "generated_at": "2026-11-29T16:50:32Z",
-  "count": 36,
+  "generated_at": "2026-12-06T16:55:03Z",
+  "count": 37,
   "weeks": [
+    {
+      "week": "2026-W49",
+      "data_date": "2026-12-06",
+      "run_ts": "2026-12-06T16:55:03.251156Z",
+      "data_file": "tii_data_weekly_2026-W49.json",
+      "brief_file": "archive/tii_brief_2026-W49.md",
+      "brief_intro": "",
+      "totals": {
+        "ok": 33,
+        "warn": 8,
+        "alert": 3,
+        "error": 1,
+        "manual": 15
+      },
+      "alerts": [
+        "Gas Output (MW) (5012.0 MW)",
+        "Wastewater Signal — COVID-19 (SARS-CoV-2) (3 High)",
+        "Grocery Price Inflation (Food CPI) (201.6 CPI index (2002=100))"
+      ]
+    },
     {
       "week": "2026-W48",
       "data_date": "2026-11-29",
