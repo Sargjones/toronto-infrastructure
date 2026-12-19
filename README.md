@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/36599906/README.md)
 # criticalto-site
 
 The landing page for **criticalto.ca**. It introduces CriticalTO and links to its five boards; it does not duplicate them.
@@ -7,7 +8,7 @@ The landing page for **criticalto.ca**. It introduces CriticalTO and links to it
 | Toronto Infrastructure Intelligence | data.criticalto.ca | toronto-infrastructure |
 | CSI Global | global.criticalto.ca | csi-global |
 | Global Refinery Intelligence | fuel.criticalto.ca | refinery-intelligence |
-| WaterWatch (Metro Vancouver) | waterwatch.criticalto.ca | waterwatch |
+| WaterWatch (Canada and New York) | waterwatch.criticalto.ca | waterwatch |
 | PEI Infrastructure Intelligence | pei.criticalto.ca | pei-infrastructure |
 
 `home/`, `about-1/`, `weeklyintelligencebriefs/`, `blog/` and `post/` redirect the old Wix addresses.
