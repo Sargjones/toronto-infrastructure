@@ -1,7 +1,27 @@
 {
-  "generated_at": "2026-12-13T23:37:14Z",
-  "count": 38,
+  "generated_at": "2026-12-20T14:12:08Z",
+  "count": 39,
   "weeks": [
+    {
+      "week": "2026-W51",
+      "data_date": "2026-12-20",
+      "run_ts": "2026-12-20T14:12:08.425597Z",
+      "data_file": "tii_data_weekly_2026-W51.json",
+      "brief_file": "archive/tii_brief_2026-W51.md",
+      "brief_intro": "",
+      "totals": {
+        "ok": 34,
+        "warn": 6,
+        "alert": 3,
+        "error": 1,
+        "manual": 15
+      },
+      "alerts": [
+        "Wastewater Signal — COVID-19 (SARS-CoV-2) (3 High)",
+        "Wastewater Signal — Influenza A (3 High)",
+        "Grocery Price Inflation (Food CPI) (203.4 CPI index (2002=100))"
+      ]
+    },
     {
       "week": "2026-W50",
       "data_date": "2026-12-13",
