@@ -1,347 +1,53 @@
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TII Archive — Toronto Infrastructure Intelligence</title>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past weeks | CriticalTO</title>
+<meta name="description" content="Every week of the Toronto infrastructure board, kept as it was and filed by year.">
+<meta property="og:title" content="Past weeks | CriticalTO"><meta property="og:description" content="Every week of the Toronto infrastructure board, kept as it was and filed by year."><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b2040'/%3E%3Cpath d='M16 4l1 9h2l1 3-2 2 1.500 10h-7L14 18l-2-2 1-3h2z' fill='%2355e0ee'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Figtree:wght@400;500;600&display=swap">
 <style>
-  :root {
-    --bg:       #f8f8f6;
-    --surface:  #ffffff;
-    --surface2: #f1efea;
-    --border:   rgba(0,0,0,0.10);
-    --border2:  rgba(0,0,0,0.18);
-    --text1:    #1a1a18;
-    --text2:    #5a5a56;
-    --text3:    #9a9a94;
-    --ok:       #3b6d11;
-    --ok-bg:    #eaf3de;
-    --warn:     #854f0b;
-    --warn-bg:  #faeeda;
-    --alert:    #a32d2d;
-    --alert-bg: #fcebeb;
-    --manual:   #888780;
-    --blue:     #185fa5;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg:       #1a1a18;
-      --surface:  #242422;
-      --surface2: #2e2e2c;
-      --border:   rgba(255,255,255,0.10);
-      --border2:  rgba(255,255,255,0.18);
-      --text1:    #f0efe8;
-      --text2:    #a8a8a0;
-      --text3:    #686860;
-      --ok:       #97c459;
-      --ok-bg:    #1e2e10;
-      --warn:     #ef9f27;
-      --warn-bg:  #2a1e08;
-      --alert:    #f09595;
-      --alert-bg: #2e1010;
-      --blue:     #85b7eb;
-    }
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    background: var(--bg); color: var(--text1);
-    font-size: 15px; line-height: 1.5;
-  }
-  a { color: var(--blue); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-
-  /* ── Topbar ── */
-  .topbar {
-    background: var(--surface);
-    border-bottom: 0.5px solid var(--border2);
-    padding: 0 1.5rem;
-    display: flex; align-items: center;
-    justify-content: space-between;
-    gap: 1rem; height: 52px;
-    position: sticky; top: 0; z-index: 10;
-  }
-  .topbar-left { display: flex; align-items: baseline; gap: 10px; }
-  .topbar-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
-  .topbar-sub   { font-size: 12px; color: var(--text3); }
-  .topbar-link  { font-size: 12px; color: var(--blue); }
-
-  /* ── Main layout ── */
-  .main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-
-  .page-title {
-    font-size: 22px; font-weight: 700; letter-spacing: -.02em;
-    margin-bottom: .3rem;
-  }
-  .page-sub {
-    font-size: 13px; color: var(--text3); margin-bottom: 2rem;
-  }
-
-  /* ── Stats bar ── */
-  .stats-bar {
-    display: flex; gap: 2rem; flex-wrap: wrap;
-    background: var(--surface); border: 0.5px solid var(--border);
-    border-radius: 10px; padding: 1rem 1.25rem;
-    margin-bottom: 2rem;
-  }
-  .stat { display: flex; flex-direction: column; gap: 2px; }
-  .stat-value { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
-  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
-
-  /* ── Year divider ── */
-  .year-heading {
-    font-size: 11px; font-weight: 700; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--text3);
-    margin: 2rem 0 .75rem;
-    padding-bottom: 6px;
-    border-bottom: 0.5px solid var(--border);
-  }
-
-  /* ── Week row ── */
-  .week-row {
-    background: var(--surface);
-    border: 0.5px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 8px;
-    display: grid;
-    grid-template-columns: 90px 1fr auto;
-    gap: 0 16px;
-    align-items: start;
-    transition: border-color .15s;
-  }
-  .week-row:hover { border-color: var(--border2); }
-  .week-row.has-alert { border-left: 3px solid var(--alert); }
-  .week-row.has-warn  { border-left: 3px solid var(--warn);  }
-
-  .week-label {
-    font-size: 13px; font-weight: 600;
-    color: var(--text2); padding-top: 1px;
-  }
-  .week-date {
-    font-size: 11px; color: var(--text3); margin-top: 2px;
-  }
-
-  .week-body { min-width: 0; }
-  .week-intro {
-    font-size: 13px; color: var(--text2);
-    line-height: 1.5; margin-bottom: 6px;
-  }
-  .week-intro em { color: var(--text3); font-style: italic; }
-  .week-alerts {
-    display: flex; flex-wrap: wrap; gap: 5px;
-    margin-bottom: 6px;
-  }
-  .alert-tag {
-    font-size: 11px; padding: 2px 8px; border-radius: 99px;
-    background: var(--alert-bg); color: var(--alert); font-weight: 500;
-  }
-  .warn-tag {
-    font-size: 11px; padding: 2px 8px; border-radius: 99px;
-    background: var(--warn-bg); color: var(--warn); font-weight: 500;
-  }
-  .week-pills {
-    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
-  }
-  .pill {
-    font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500;
-  }
-  .pill-ok     { background: var(--ok-bg);     color: var(--ok); }
-  .pill-warn   { background: var(--warn-bg);   color: var(--warn); }
-  .pill-alert  { background: var(--alert-bg);  color: var(--alert); }
-  .pill-manual { background: var(--surface2);  color: var(--manual); }
-  .pill-error  { background: var(--alert-bg);  color: var(--alert); opacity: .6; }
-
-  .week-links {
-    display: flex; flex-direction: column;
-    gap: 6px; align-items: flex-end;
-    white-space: nowrap; padding-top: 1px;
-  }
-  .link-btn {
-    font-size: 11px; padding: 4px 10px;
-    border: 0.5px solid var(--border2);
-    border-radius: 6px; color: var(--text2);
-    background: transparent;
-    transition: background .1s, color .1s;
-  }
-  .link-btn:hover { background: var(--surface2); color: var(--text1); text-decoration: none; }
-  .link-btn.primary {
-    background: var(--blue); color: #fff; border-color: transparent;
-  }
-  .link-btn.primary:hover { opacity: .88; }
-
-  /* ── Empty / loading ── */
-  #loading { text-align: center; padding: 4rem; color: var(--text3); font-size: 14px; }
-  #error   { color: var(--alert); font-size: 13px; padding: 2rem; display: none; }
-
-  .footer {
-    font-size: 11px; color: var(--text3);
-    border-top: 0.5px solid var(--border);
-    padding: 1rem 0; margin-top: 2rem;
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-  }
-</style>
-</head>
-<body>
-
-<div class="topbar">
-  <div class="topbar-left">
-    <span class="topbar-title">Toronto Infrastructure Intelligence</span>
-    <span class="topbar-sub">Weekly Archive</span>
-  </div>
-  <div>
-    <a class="topbar-link" href="index.html">Live dashboard &rarr;</a>
-  </div>
-</div>
-
-<div class="main">
-  <div class="page-title">Weekly archive</div>
-  <div class="page-sub">Frozen weekly snapshots of Toronto infrastructure indicators, with intelligence briefs.</div>
-
-  <div id="loading">Loading archive index&hellip;</div>
-  <div id="error"></div>
-  <div id="content" style="display:none">
-    <div class="stats-bar" id="stats-bar"></div>
-    <div id="weeks-list"></div>
-  </div>
-
-  <div class="footer">
-    <span>Toronto Infrastructure Intelligence &mdash; criticalto.ca</span>
-    <span id="footer-gen"></span>
-  </div>
-</div>
-
-<script>
-const INDEX_URL = "archive/index.json";
-
-function fmtDate(s) {
-  if(!s) return "";
-  return String(s).slice(0, 10);
-}
-
-function pillHtml(n, cls, label) {
-  if(!n) return "";
-  return `<span class="pill pill-${cls}">${n} ${label}</span>`;
-}
-
-function render(index) {
-  document.getElementById("loading").style.display = "none";
-  document.getElementById("content").style.display = "block";
-
-  const weeks = index.weeks || [];
-  const genAt = index.generated_at || "";
-
-  document.getElementById("footer-gen").textContent =
-    `Index generated ${fmtDate(genAt)} UTC · ${weeks.length} weeks archived`;
-
-  // Stats bar
-  const totalAlertWeeks = weeks.filter(w => (w.alerts||[]).length > 0).length;
-  const totalWarnWeeks  = weeks.filter(w => (w.totals||{}).warn > 0).length;
-  const hasBriefs       = weeks.filter(w => w.brief_file).length;
-  const bar = document.getElementById("stats-bar");
-  bar.innerHTML = `
-    <div class="stat">
-      <span class="stat-value">${weeks.length}</span>
-      <span class="stat-label">Weeks archived</span>
-    </div>
-    <div class="stat">
-      <span class="stat-value" style="color:var(--alert)">${totalAlertWeeks}</span>
-      <span class="stat-label">Weeks with alerts</span>
-    </div>
-    <div class="stat">
-      <span class="stat-value" style="color:var(--warn)">${totalWarnWeeks}</span>
-      <span class="stat-label">Weeks with warnings</span>
-    </div>
-    <div class="stat">
-      <span class="stat-value">${hasBriefs}</span>
-      <span class="stat-label">Briefs available</span>
-    </div>`;
-
-  // Group by year
-  const byYear = {};
-  for(const w of weeks) {
-    const yr = (w.week || "").slice(0, 4) || "Unknown";
-    if(!byYear[yr]) byYear[yr] = [];
-    byYear[yr].push(w);
-  }
-
-  const list = document.getElementById("weeks-list");
-  list.innerHTML = "";
-
-  for(const yr of Object.keys(byYear).sort().reverse()) {
-    const yDiv = document.createElement("div");
-    yDiv.className = "year-heading";
-    yDiv.textContent = yr;
-    list.appendChild(yDiv);
-
-    for(const w of byYear[yr]) {
-      const t = w.totals || {};
-      const alerts = w.alerts || [];
-      const hasAlert = alerts.length > 0;
-      const hasWarn  = !hasAlert && (t.warn || 0) > 0;
-
-      // Alert / warn tags
-      let alertTagsHtml = "";
-      if(hasAlert) {
-        alertTagsHtml = `<div class="week-alerts">` +
-          alerts.slice(0,3).map(a => `<span class="alert-tag">&#9888; ${a}</span>`).join("") +
-          (alerts.length > 3 ? `<span class="alert-tag">+${alerts.length-3} more</span>` : "") +
-          `</div>`;
-      }
-
-      // Intro text
-      const intro = w.brief_intro
-        ? `<div class="week-intro">${w.brief_intro}</div>`
-        : `<div class="week-intro"><em>No brief available for this week.</em></div>`;
-
-      // Pills
-      const pills = [
-        pillHtml(t.ok,     "ok",     "ok"),
-        pillHtml(t.warn,   "warn",   "warn"),
-        pillHtml(t.alert,  "alert",  "alert"),
-        pillHtml(t.error,  "error",  "errors"),
-        pillHtml(t.manual, "manual", "manual"),
-      ].filter(Boolean).join("");
-
-      // Links
-      const dataLink = `<a class="link-btn" href="${w.data_file}" download>JSON snapshot</a>`;
-      const briefLink = w.brief_file
-        ? `<a class="link-btn primary" href="${w.brief_file}">Read brief</a>`
-        : `<span class="link-btn" style="opacity:.4;cursor:default">No brief</span>`;
-
-      const row = document.createElement("div");
-      row.className = "week-row" + (hasAlert ? " has-alert" : hasWarn ? " has-warn" : "");
-      row.innerHTML = `
-        <div>
-          <div class="week-label">${w.week || "—"}</div>
-          <div class="week-date">${fmtDate(w.data_date)}</div>
-        </div>
-        <div class="week-body">
-          ${alertTagsHtml}
-          ${intro}
-          <div class="week-pills">${pills}</div>
-        </div>
-        <div class="week-links">
-          ${briefLink}
-          ${dataLink}
-        </div>`;
-      list.appendChild(row);
-    }
-  }
-}
-
-function showError(msg) {
-  document.getElementById("loading").style.display = "none";
-  const e = document.getElementById("error");
-  e.style.display = "block";
-  e.textContent = "Could not load archive index: " + msg;
-}
-
-fetch(INDEX_URL + "?t=" + Date.now(), { cache: "no-store" })
-  .then(r => { if(!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-  .then(render)
-  .catch(e => showError(e.message));
-</script>
-</body>
-</html>
+/* CriticalTO board shell. The same block is used on every board. */
+:root{color-scheme:dark;--deep:#061021;--ink:#f1f7fd;--mute:#a9bdd6;--line:#6fb7d640;--glow:#55e0ee;--warm:#ffc773;--high:#ff8d7a;--tile:linear-gradient(140deg,#173f6899,#0a214299)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:50px}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jost,Futura,system-ui,sans-serif;font-weight:500;line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(42px,5.4vw,76px)}h2{font-size:clamp(30px,3.4vw,44px)}p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit}.w{max-width:1240px;margin:auto;padding-inline:clamp(18px,5vw,62px)}.mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:8px 28px;padding-block:20px 14px;flex-wrap:wrap}.mark{font:600 25px Jost,sans-serif;text-decoration:none;margin-right:auto}
+header nav{display:flex;gap:4px 26px}header nav a{text-decoration:none;font-weight:500;padding:10px 0}header nav a:hover{text-decoration:underline;text-underline-offset:.35em}
+.switch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:4px 14px}.switch a{flex:none;text-decoration:none;font-size:15px;font-weight:500;padding:9px 15px;border-radius:99px;border:1px solid transparent;color:#c4d5e8}.switch a:hover{border-color:var(--line);color:var(--ink)}.switch [aria-current]{background:#55e0ee1f;border-color:#55e0ee70;color:var(--ink)}
+.open{background:linear-gradient(170deg,#0f3a66,#0a2347 60%,var(--deep))}.intro{padding-block:clamp(24px,4vw,56px) clamp(32px,4vw,56px)}.lead{font-size:20px;color:#cfdff0;margin-top:18px;max-width:52ch}
+main{background:#d9eef3;color:#07203c;color-scheme:light;--ink:#07203c;--mute:#3c566f;--line:#0b4a6638;--glow:#0a6b84;--warm:#7d4d00;--high:#a82d18;padding-block:clamp(36px,5vw,68px)}.err{padding:20px 0}
+.yr{border-radius:20px;background:#ffffffa6;border:1px solid var(--line);overflow:clip}.yr+.yr{margin-top:16px}.yr>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;padding:22px clamp(18px,3vw,32px);list-style:none;cursor:pointer}.yr>summary::-webkit-details-marker{display:none}.yr>summary h2{margin-right:4px}.yr>summary span{color:var(--mute)}.yr>summary::after{content:"Open";margin-left:auto;font-weight:600;text-decoration:underline;text-underline-offset:.25em}.yr[open]>summary::after{content:"Close"}
+.in{padding:4px clamp(18px,3vw,32px) 28px}.in h3{font-size:24px;margin-top:22px}.in h3+p{color:var(--mute);font-size:16px;margin-top:6px}
+.hm{display:grid;grid-template-columns:190px minmax(0,1fr) 74px;gap:7px 16px;align-items:center;margin-top:20px;font-size:15px}.hm b{font-weight:500}.hm em{font-style:normal;color:var(--mute);text-align:right}.cells{display:grid;grid-template-columns:repeat(53,minmax(0,1fr));gap:2px}.cells i{height:18px;border-radius:3px;background:#07203c14}.cells i.no{background:none;box-shadow:inset 0 0 0 1px #07203c14}.cells i.r{background:var(--high)}
+.wk{list-style:none;margin:14px 0 0;padding:0}.wk li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 24px;padding:15px 0;border-top:1px solid var(--line);align-items:baseline}.wk b{font:500 20px Jost,sans-serif}.wk small{display:block;color:var(--mute);font-size:14px}.wk .l{display:flex;gap:18px;font-size:15px;font-weight:600;white-space:nowrap}.wk .q{color:var(--mute)}.next{margin-top:22px;color:var(--mute)}
+@media(max-width:760px){.hm{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;grid-auto-flow:dense}.hm .cells{grid-column:1/-1;margin-bottom:10px;gap:1px}.wk li{grid-template-columns:minmax(0,1fr)}.cells i{border-radius:2px}}
+footer{border-top:1px solid var(--line);padding-block:28px 48px;font-size:15px;color:var(--mute)}footer p{max-width:92ch}footer p+p{margin-top:12px}@media(max-width:640px){header{gap:8px 12px}header nav{gap:4px 15px;font-size:15px}header nav .x{display:none}}</style></head><body><div class="open"><div class="w"><header><a class="mark" href="https://criticalto.ca/">CriticalTO</a><nav aria-label="Main"><a href="https://criticalto.ca/#now" class="x">Right now</a><a href="https://criticalto.ca/risk.html">Risk</a><a href="https://criticalto.ca/brief-2026-12-28.html">Brief</a><a href="https://data.criticalto.ca/follow.html">Follow</a><a href="https://criticalto.ca/#about" class="x">About</a></nav></header>
+<nav class="switch" aria-label="Boards"><a href="https://data.criticalto.ca/">Toronto</a><a href="https://waterwatch.criticalto.ca/">WaterWatch</a><a href="https://rail.criticalto.ca/">RailWatch</a><a href="https://fuel.criticalto.ca/">Refineries</a><a href="https://global.criticalto.ca/">Global supply</a><a href="https://pei.criticalto.ca/">Prince Edward Island</a></nav><div class="intro"><h1>Past weeks</h1><p class="lead">The Toronto board is saved every Sunday, exactly as it stood. Weeks are filed by year.</p></div></div></div>
+<main><div class="w" id="out"><p>Loading the archive.</p></div></main><footer><div class="w"><p><a href="https://data.criticalto.ca/archive.html">Past weeks</a> &nbsp; <a href="https://data.criticalto.ca/follow.html">Follow a reading</a> &nbsp; <a href="https://data.criticalto.ca/tii_data_latest.json">Latest readings (JSON)</a> &nbsp; <a href="https://data.criticalto.ca/tii_history.json">Daily history (JSON)</a></p><p>CriticalTO is independent and is not affiliated with the City of Toronto or any government. Do not use it for decisions about personal safety. In an emergency, call 911. Corrections: <a href="mailto:info@criticalto.ca">info@criticalto.ca</a></p></div></footer><script>
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),HOST='https://data.criticalto.ca/';
+const day=(s,o)=>new Date(String(s).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-CA',{month:'long',day:'numeric',timeZone:'UTC',...o});
+const J=async f=>{const r=await fetch(HOST+f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()};
+// Plain names for the readings that have turned red. Anything new shows under its own name.
+const NM=[[/Influenza A/,'Flu, type A'],[/Influenza B/,'Flu, type B'],[/COVID/,'COVID-19'],[/RSV/,'RSV'],[/Watermain/,'Emergency water repairs'],[/Water Outages/,'Water outages'],[/^Gas Output/,'Gas power output'],[/^Fuel Price/,'Gas at the pump'],[/Pearson/,'Weather at Pearson'],[/Dawn Hub/,'Gas in storage'],[/Grocery Prices, Y/,'Grocery prices'],[/All Prices, Y/,'All prices'],[/CN Rail/,'CN contract talks']];
+const nm=a=>(NM.find(n=>n[0].test(a))||[0,a.replace(/ \([^()]*(\([^()]*\))?[^()]*\)$/,'')])[1];
+const old=a=>/^Grocery Price Inflation|^(All-Items )?CPI/.test(a);   // the 2002 index, which was always "red"
+const wn=w=>+w.week.slice(6),pl=(n,s)=>n+' '+s+(n===1?'':'s');
+// ISO years: a year starts with the week that holds January 4, and snapshots are taken on Sundays
+const firstSunday=y=>{const d=new Date(Date.UTC(y,0,4));d.setUTCDate(4+(7-d.getUTCDay())%7);return d.toISOString()};
+const weeksIn=y=>Math.round((new Date(firstSunday(y+1))-new Date(firstSunday(y)))/6048e5);
+function year(y,ws,open){const n=weeksIn(+y),by={};let had=false;
+for(const w of ws){w.red=[...new Set((w.alerts||[]).filter(a=>old(a)?(had=true,false):true).map(nm))];for(const r of w.red)(by[r]??=new Set).add(wn(w))}
+const have=new Set(ws.map(wn)),rows=Object.entries(by).sort((a,b)=>b[1].size-a[1].size),calm=ws.filter(w=>!w.red.length).length,min=Math.min(...have);
+const st=`style="grid-template-columns:repeat(${n},minmax(0,1fr))"`;
+return`<details class="yr"${open?' open':''}><summary><h2>${y}</h2><span>${pl(ws.length,'week')} saved</span><span>${calm} with nothing red</span></summary><div class="in">
+${rows.length?`<h3>What turned red</h3><p>Each block is one Sunday, from January to December.${min>1?` Outlined blocks were not saved. The archive began on ${day(ws[ws.length-1].data_date)}.`:''}</p><div class="hm">${rows.map(([k,s])=>`<b>${E(k)}</b><div class="cells" ${st} role="img" aria-label="${E(k)} was red in ${pl(s.size,'saved week')}">${Array.from({length:n},(_,i)=>`<i class="${s.has(i+1)?'r':have.has(i+1)?'':'no'}" title="Week ${i+1}${s.has(i+1)?', red':have.has(i+1)?'':', not saved'}"></i>`).join('')}</div><em>${pl(s.size,'week')}</em>`).join('')}</div>`:''}
+<h3>Every week</h3>${had?'<p>Food prices are left out of these counts. Until late December 2026 they were measured in a way that always showed red.</p>':''}
+<ul class="wk">${ws.map(w=>{const b=w.brief_file&&w.brief_intro;return`<li><div><b>${day(w.data_date)}</b><small>Week ${wn(w)}</small></div><div>${w.red.length?`<span style="color:var(--high);font-weight:600">Red:</span> ${w.red.map(E).join(', ')}`:'<span class="q">Nothing red</span>'}<small>${w.totals.warn||0} on watch, ${w.totals.ok||0} normal</small></div><div class="l"><a href="${HOST}?data=${encodeURIComponent(w.data_file)}${b?`&brief=${encodeURIComponent(w.brief_file)}`:''}">See the board${b?' and brief':''}</a><a href="${HOST+E(w.data_file)}" download aria-label="Download data for ${day(w.data_date)}">Data</a></div></li>`}).join('')}</ul></div></details>`}
+J('archive/index.json').then(({weeks})=>{const y={};weeks.forEach(w=>(y[w.week.slice(0,4)]??=[]).push(w));const ys=Object.keys(y).sort().reverse(),nx=+ys[0]+1,fs=firstSunday(nx);
+$('out').innerHTML=ys.map((k,i)=>year(k,y[k],i===0)).join('')+`<p class="next">${nx} opens with its first full week, saved on Sunday, ${day(fs)}. The days before that belong to ${ys[0]}, which has ${weeksIn(+ys[0])} weeks.</p>`})
+.catch(()=>{$('out').innerHTML='<p>The archive did not load. Check your connection and reload the page.</p>'});
+</script></body></html>
