@@ -8,7 +8,7 @@
       "source": "CN — TCRC bargaining updates",
       "url": "https://www.cn.ca/en/newsroom/bargaining-updates/cn-and-tcrc",
       "checked": "2026-12-26", "recheck_by": "2027-01-04",
-      "notes": "The Teamsters (TCRC), representing about 6,000 CN train crew and yard staff, filed a notice of dispute on December 8, 2026. The agreement expires December 31, 2026. A conciliation period and a cooling-off period come before any legal strike or lockout. Scale: 0=No dispute, 1=Active dispute or negotiations, 2=Strike or lockout notice."
+      "notes": "The Teamsters (TCRC), representing about 6,000 CN train crew and yard staff, filed a notice of dispute on December 8, 2026. The agreement expires December 31, 2026. A conciliation period and a cooling-off period come before any legal strike or lockout. A second CN contract, covering about 2,800 track workers in United Steelworkers Local 2004, ends the same day and is also in dispute. Scale: 0=No dispute, 1=Active dispute or negotiations, 2=Strike or lockout notice."
     },
     {
       "indicator": "CPKC Freight Labour Risk", "sector": "transport_logistics",
