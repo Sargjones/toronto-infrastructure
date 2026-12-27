@@ -1306,6 +1306,11 @@ function render(data) {
   document.getElementById("loading").style.display = "none";
   document.getElementById("dashboard").style.display = "block";
   renderTriageCards(results);
+  // Links such as data.criticalto.ca/#sector-water open at that sector (first load only)
+  if(!window._jumped && location.hash.startsWith("#sector-")) {
+    window._jumped = true;
+    setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView(); }, 300);
+  }
   document.getElementById("topbar-sub").textContent = rdDisp;
 
   const dot = document.getElementById("status-dot");
@@ -1418,6 +1423,8 @@ function render(data) {
     if(!items || items.length === 0) continue;
 
     const sec = document.createElement("div");
+    sec.id = "sector-" + sKey;
+    sec.style.scrollMarginTop = "80px";
     sec.className = "sector";
     const sectorLink = sKey === "transport_logistics"
       ? ` <a href="freight-profile.html" target="_blank" rel="noopener" style="font-size:10px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--blue);margin-left:8px;opacity:.8">What\u2019s at stake &rarr;</a>`
