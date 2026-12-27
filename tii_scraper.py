@@ -196,10 +196,14 @@ THRESHOLDS = [
         "Multiple active breaks — elevated infrastructure stress",
         "High number of active breaks — systemic infrastructure alert"),
     # Food
-    ("Grocery Price Inflation",
-        lambda v: v > 170,  lambda v: v > 185,
-        "Food CPI elevated — above index 170",
-        "Food CPI critical — above index 185"),
+    ("Grocery Prices, Yearly Change",
+        lambda v: v > 4,  lambda v: v > 7,
+        "Grocery prices up more than 4% in a year",
+        "Grocery prices up more than 7% in a year"),
+    ("All Prices, Yearly Change",
+        lambda v: v > 3,  lambda v: v > 5,
+        "Prices up more than 3% in a year, above the Bank of Canada's target range",
+        "Prices up more than 5% in a year"),
 ]
 
 def apply_thresholds(result):
@@ -1539,114 +1543,51 @@ def fetch_phac_wastewater():
 
 def fetch_statcan_cpi():
     """
-    StatsCan CPI — Food and All-items.
+    Statistics Canada, Consumer Price Index: change from a year earlier, monthly.
+    Table 18-10-0004-01, Canada, not seasonally adjusted.
+      v41690975 = Food purchased from stores
+      v41690973 = All-items
 
-    v2.12 FIX: Sequential per-vector requests caused GitHub Actions timeout
-    (up to 6 × 30s = 180s). Replaced with a single batched POST for all
-    vectors at once with an 8s timeout. One network round-trip instead of six.
-
-    v2.13 FIX 2026-04-11: All previous food vectors (v41693271 etc.) are dead
-    (404). Confirmed correct vectors via CSV download of table 18-10-0004-01:
-      v41690974 = Food (Canada, all food, 2002=100) — Feb 2026: 200.8
-      v41690975 = Food purchased from stores — Feb 2026: 198.6
-      v41690973 = All-items (Canada) — Feb 2026: 165.9
-    All three now in the batch POST.
+    Rewritten 2026-12-27. The board used to show the index itself (2002 = 100) with an
+    alert at a fixed level, which prices had passed for good. It now shows the yearly
+    change, the figure in the news, and keeps five years of it for the chart.
     """
-    WDS_URL    = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
-    # Vectors confirmed live via CSV download 2026-04-11:
-    #   v41690974 = "Food" Canada (all food purchased from stores + restaurants)
-    #   v41690975 = "Food purchased from stores" Canada
-    #   v41690973 = "All-items" Canada
-    # Previous food vectors (v41693271, v41693327 etc.) returned 404 — dead.
-    FOOD_VIDS  = [41690974, 41690975]   # Food, then Food-from-stores as fallback
-    ALLITEMS   = 41690973
-    STALE_DAYS = 120
-    ALL_VIDS   = FOOD_VIDS + [ALLITEMS]
-
-    # ── Single batched POST — all vectors at once, short timeout ─────────────
+    URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+    TABLE = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401"
+    SOURCE = "Statistics Canada, Table 18-10-0004-01"
+    VECTORS = {41690975: "Grocery Prices, Yearly Change", 41690973: "All Prices, Yearly Change"}
     try:
-        r = SESSION.post(
-            WDS_URL,
-            json=[{"vectorId": vid, "latestN": 2} for vid in ALL_VIDS],
-            timeout=8,
-        )
+        r = SESSION.post(URL, json=[{"vectorId": v, "latestN": 73} for v in VECTORS], timeout=30)
         r.raise_for_status()
-        raw_items = r.json()
-    except (requests.RequestException, json.JSONDecodeError) as e:
-        return [
-            _err("Grocery Price Inflation (Food CPI)", "StatsCan WDS API", WDS_URL, str(e)),
-            _err("All-items CPI (Canada)",             "StatsCan WDS API", WDS_URL, str(e)),
-        ]
-
-    # ── Parse each vector response into (vid, value, ref, age_days) ──────────
-    parsed = {}   # vid -> (value, ref, age_days)
-    for item in raw_items:
-        obj = item.get("object", {})
-        vid = obj.get("vectorId")
-        if item.get("status") != "SUCCESS" or vid is None:
-            continue
-        points = obj.get("vectorDataPoint", [])
-        if not points:
-            continue
-        try:
-            val = round(float(points[-1]["value"]), 1)
-            ref = points[-1].get("refPer", "unknown")
-            age_days = 9999
+        rows = {i["object"]["vectorId"]: i["object"].get("vectorDataPoint", [])
+                for i in r.json() if i.get("status") == "SUCCESS"}
+    except (requests.RequestException, ValueError, KeyError, TypeError) as e:
+        return [_err(n, SOURCE, TABLE, str(e)) for n in VECTORS.values()]
+    out = []
+    for vector, name in VECTORS.items():
+        index = {}
+        for p in rows.get(vector, []):
             try:
-                age_days = (datetime.utcnow() - datetime.fromisoformat(ref[:10])).days
-            except Exception:
-                pass
-            parsed[vid] = (val, ref, age_days)
-        except (ValueError, TypeError):
+                index[p["refPer"][:7]] = float(p["value"])
+            except (KeyError, TypeError, ValueError):
+                continue
+        def years_before(month, n):
+            return index.get(f"{int(month[:4]) - n}{month[4:]}")
+        change = [[m, round((v / years_before(m, 1) - 1) * 100, 1)]
+                  for m, v in sorted(index.items()) if years_before(m, 1)]
+        if not change:
+            out.append(_err(name, SOURCE, TABLE, f"No yearly change could be worked out for v{vector}"))
             continue
-
-    results = []
-
-    # ── Food CPI: first fresh food vector wins ────────────────────────────────
-    food_val = food_ref = food_vid = None
-    food_errors = []
-    for vid in FOOD_VIDS:
-        if vid not in parsed:
-            food_errors.append(f"v{vid}: no data")
-            continue
-        val, ref, age = parsed[vid]
-        if age > STALE_DAYS:
-            food_errors.append(f"v{vid}: stale ({age}d, ref {ref})")
-            continue
-        food_val, food_ref, food_vid = val, ref, vid
-        break
-
-    if food_val is not None:
-        results.append(_ok(
-            "Grocery Price Inflation (Food CPI)", food_val,
-            "CPI index (2002=100)",
-            "StatsCan WDS API (Table 18-10-0004-01)", WDS_URL, food_ref,
-            f"{'All food, stores and restaurants' if food_vid == 41690974 else 'Food purchased from stores'}, "
-            f"Canada-wide, not seasonally adjusted. "
-            f"Vector v{food_vid}. Released ~6 weeks after reference month."))
-    else:
-        results.append(_err(
-            "Grocery Price Inflation (Food CPI)", "StatsCan WDS API", WDS_URL,
-            f"All food vectors stale or missing. {'; '.join(food_errors)}. "
-            f"Manual: www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401"))
-
-    # ── All-items CPI ─────────────────────────────────────────────────────────
-    if ALLITEMS in parsed:
-        val, ref, age = parsed[ALLITEMS]
-        if age <= STALE_DAYS:
-            results.append(_ok(
-                "All-items CPI (Canada)", val, "CPI index (2002=100)",
-                "StatsCan WDS API (Table 18-10-0004-01)", WDS_URL, ref,
-                f"All-items CPI, Canada-wide, not seasonally adjusted. "
-                f"Vector v{ALLITEMS}. Released ~6 weeks after reference month."))
-        else:
-            results.append(_err("All-items CPI (Canada)", "StatsCan WDS API", WDS_URL,
-                                f"Stale: {age}d old (ref {ref})"))
-    else:
-        results.append(_err("All-items CPI (Canada)", "StatsCan WDS API", WDS_URL,
-                            f"v{ALLITEMS} not returned by API"))
-
-    return results
+        month, value = change[-1]
+        tii_checks.SERIES[name] = {"kind": "month", "points": change[-60:]}
+        five = years_before(month, 5)
+        item = _ok(name, value, "% in a year", SOURCE, TABLE, f"{month}-01",
+                   f"Index {index[month]} in {month}, against {years_before(month, 1)} a year earlier. "
+                   "Canada, not seasonally adjusted. Released in the middle of the following month.")
+        if five:
+            item["five_year"] = round((index[month] / five - 1) * 100, 1)
+        out.append(item)
+    return out
 
 
 # ══════════════════════════════════════════════════════════════════════════════

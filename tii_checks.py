@@ -32,7 +32,7 @@ DEFAULT_SAME = 21
 MAX_AGE = {
     "CAD/USD Exchange Rate": 6, "Bank of Canada Policy Rate": 6, "Brent Crude Price": 6,
     "Shelter Occupancy": 5, "Shelter System Capacity": 5, "Wastewater Signal": 28,
-    "Mpox Cases": 45, "Active Outbreaks": 30, "CPI": 95, "Toronto Unemployment Rate": 90, "TCPL": 200,
+    "Mpox Cases": 45, "Active Outbreaks": 30, "CPI": 95, "Yearly Change": 95, "Toronto Unemployment Rate": 90, "TCPL": 200,
 }
 DAILY = re.compile(r"tii_data_(\d{8})\.json$")
 
