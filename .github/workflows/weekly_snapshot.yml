@@ -16,7 +16,7 @@ jobs:
           DATE=$(date -u +%Y%m%d)
           # Copy latest data and brief to dated weekly anchor files
           cp tii_data_latest.json tii_data_week_${DATE}.json
-          cp tii_brief_latest.md  tii_brief_week_${DATE}.md  2>/dev/null || true
+          if grep -q "[^[:space:]]" tii_brief_latest.md 2>/dev/null; then cp tii_brief_latest.md tii_brief_week_${DATE}.md; fi
           echo "Created snapshot for week of ${DATE}"
 
       - name: Commit snapshot
@@ -24,7 +24,8 @@ jobs:
           DATE=$(date -u +%Y%m%d)
           git config user.name  "TII Snapshot Bot"
           git config user.email "actions@github.com"
-          git add tii_data_week_*.json tii_brief_week_*.md
+          git add tii_data_week_*.json
+          git add tii_brief_week_*.md 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Weekly snapshot — week of ${DATE}"
           git push
 

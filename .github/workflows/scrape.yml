@@ -9,6 +9,10 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: write
+  issues: write
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
@@ -45,11 +49,11 @@ jobs:
 
           cp tii_data_latest.json tii_data_weekly_${WEEK}.json
 
-          if [ -f tii_brief_latest.md ]; then
+          if grep -q "[^[:space:]]" tii_brief_latest.md 2>/dev/null; then
             cp tii_brief_latest.md archive/tii_brief_${WEEK}.md
             echo "Brief archived."
           else
-            echo "No tii_brief_latest.md found -- snapshot will have no brief."
+            echo "No written brief found -- snapshot will have no brief."
           fi
 
           python3 build_archive_index.py
@@ -59,6 +63,24 @@ jobs:
 
       - name: Commit updated JSON
         run: |
-          git add tii_data_latest.json tii_data_$(date -u +%Y%m%d).json || true
+          git add tii_data_latest.json tii_data_$(date -u +%Y%m%d).json tii_history.json tii_health.json || true
           git diff --cached --quiet || git commit -m "data: scraper run $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
+
+      - name: Open an issue for each withdrawn or overdue reading
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          health = json.load(open("tii_health.json", encoding="utf-8"))
+          listed = subprocess.run(["gh", "issue", "list", "--state", "open", "--limit", "200",
+                                   "--json", "title"], capture_output=True, text=True, check=True)
+          have = {i["title"] for i in json.loads(listed.stdout)}
+          for kind, items in (("Stuck reading", health["stuck"]), ("Re-check due", health["recheck_due"])):
+              for p in items:
+                  title = f"{kind}: {p['indicator']}"
+                  if title not in have:
+                      body = f"{p['reason']}\n\nSource: {p.get('url') or 'none given'}"
+                      subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], check=True)
+          PY
