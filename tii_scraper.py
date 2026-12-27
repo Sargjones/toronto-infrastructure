@@ -37,6 +37,7 @@ from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
+import time
 import tii_checks
 
 # Suppress XMLParsedAsHTMLWarning if BeautifulSoup is used on XML
@@ -3269,6 +3270,21 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
     for p in problems:
         print(f"  🧊 {p['indicator']}: withdrawn, {p['reason']}")
 
+    # A new alert has to be seen twice before it shows as one
+    second = {"Air Quality (AQHI)": fetch_toronto_aqhi, "TTC Subway Service Status": fetch_ttc_service_status,
+              "Pearson Weather Impact": fetch_pearson_notams, "Boil Water Advisories": fetch_toronto_boil_advisories}
+    def read_again(name):
+        time.sleep(60)
+        try:
+            items = second[name]()
+        except Exception as e:
+            print(f"  Second check of {name} failed: {e}")
+            return None
+        for item in items:
+            apply_thresholds(item)
+        return next((i for i in items if i["indicator"] == name), None)
+    look = tii_checks.confirm_alerts(results, read_again)
+
     ok    = sum(1 for r in results if r.get("status") == "ok")
     warn  = sum(1 for r in results if r.get("status") == "warn")
     alert = sum(1 for r in results if r.get("status") == "alert")
@@ -3316,7 +3332,7 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
                         if _IESO_GENERATOR_CACHE else "")
             print(f"  Output written to: {path}{gen_note}")
         tii_checks.write_history(get=SESSION.get)
-        tii_checks.write_health(results, problems)
+        tii_checks.write_health(results, problems, look=look)
 
     return results
 

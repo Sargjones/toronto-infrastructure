@@ -1,23 +1,87 @@
 {
-  "how_to_use": "Figures looked up by a person. Update value, checked and recheck_by (YYYY-MM-DD). After recheck_by the board stops showing the reading. status is ok, warn or alert.",
+  "how_to_use": "Figures looked up by a person. Update value, checked and recheck_by (YYYY-MM-DD). as_of is the date the source gives, if different. After recheck_by the board stops showing the reading. status is ok, warn or alert. For CN, each union has a state: dispute, talks, stopped or settled.",
   "readings": [
     {
-      "indicator": "CN Freight Labour Risk", "sector": "transport_logistics",
-      "value": 1, "unit": "", "status": "warn",
-      "display": "Dispute filed; contract ends Dec 31, 2026",
+      "indicator": "CN Freight Labour Risk",
+      "sector": "transport_logistics",
+      "value": 1,
+      "unit": "",
+      "status": "warn",
+      "display": "Two of CN’s four unions have contracts in dispute",
       "source": "CN — TCRC bargaining updates",
       "url": "https://www.cn.ca/en/newsroom/bargaining-updates/cn-and-tcrc",
-      "checked": "2026-12-26", "recheck_by": "2027-01-04",
-      "notes": "The Teamsters (TCRC), representing about 6,000 CN train crew and yard staff, filed a notice of dispute on December 8, 2026. The agreement expires December 31, 2026. A conciliation period and a cooling-off period come before any legal strike or lockout. A second CN contract, covering about 2,800 track workers in United Steelworkers Local 2004, ends the same day and is also in dispute. Scale: 0=No dispute, 1=Active dispute or negotiations, 2=Strike or lockout notice."
+      "checked": "2026-12-27",
+      "recheck_by": "2027-01-04",
+      "notes": "The Teamsters (TCRC), representing about 6,000 CN train crew and yard staff, filed a notice of dispute on December 8, 2026. The agreement expires December 31, 2026. A conciliation period and a cooling-off period come before any legal strike or lockout. A second CN contract, covering about 2,800 track workers in United Steelworkers Local 2004, ends the same day and is also in dispute. Scale: 0=No dispute, 1=Active dispute or negotiations, 2=Strike or lockout notice.",
+      "unions": [
+        {
+          "name": "Teamsters Canada Rail Conference",
+          "state": "dispute",
+          "since": "2026-12-08",
+          "ends": "2026-12-31",
+          "about": "About 6,000 engineers, conductors and yard workers. A stoppage here would halt most CN trains. The dispute is over rest and scheduling. The union also covers about 160 rail traffic controllers, but their contract runs to the end of 2028."
+        },
+        {
+          "name": "United Steelworkers, Local 2004",
+          "state": "dispute",
+          "since": "2026-12-11",
+          "ends": "2026-12-31",
+          "about": "About 2,800 workers who maintain CN’s track and bridges. CN filed this notice itself, saying it is a normal step in bargaining. The union said it came too early, before the two sides had met on pay."
+        },
+        {
+          "name": "Unifor",
+          "state": "settled",
+          "ends": "2028-12-31",
+          "about": "About 3,300 mechanics, clerks and container terminal workers. Members ratified a four-year deal in December 2024."
+        },
+        {
+          "name": "International Brotherhood of Electrical Workers",
+          "state": "settled",
+          "ends": "2028-12-31",
+          "about": "About 750 workers who look after signals and communications. This union also filed a notice of dispute, in October 2024, and had a ratified deal by February 2025."
+        }
+      ],
+      "union_sources": [
+        {
+          "name": "CN, contracts and expiry dates",
+          "url": "https://www.cn.ca/en/newsroom/bargaining-updates"
+        },
+        {
+          "name": "CN, 2025 annual filing",
+          "url": "https://www.cn.ca/-/media/files/investors/investor-financial-quarterly/investor-financial-quarterly-2025/year-end-results/2025-form-40-f-en.pdf"
+        },
+        {
+          "name": "Trains, December 11, 2026",
+          "url": "https://www.trains.com/pro/freight/class-i/cn-files-notice-of-dispute-in-negotiations-with-canadian-track-workers-union/"
+        }
+      ]
     },
     {
-      "indicator": "CPKC Freight Labour Risk", "sector": "transport_logistics",
-      "value": 0, "unit": "", "status": "ok",
+      "indicator": "CPKC Freight Labour Risk",
+      "sector": "transport_logistics",
+      "value": 0,
+      "unit": "",
+      "status": "ok",
       "display": "Train crew contract runs to Dec 31, 2027",
       "source": "CPKC — TCRC bargaining updates",
       "url": "https://www.cpkcr.com/en/media/TCRC-bargaining-updates",
-      "checked": "2026-12-26", "recheck_by": "2027-03-31",
+      "checked": "2026-12-26",
+      "recheck_by": "2027-03-31",
       "notes": "CPKC's agreements with the TCRC divisions (train crews and rail traffic controllers) run from January 1, 2024 to December 31, 2027. Scale: 0=No dispute, 1=Active dispute or negotiations, 2=Strike or lockout notice."
+    },
+    {
+      "indicator": "Measles Cases",
+      "sector": "health",
+      "value": 7,
+      "unit": "in Toronto in 2026",
+      "status": "ok",
+      "display": "38 across Ontario to December 8",
+      "source": "Public Health Ontario, Measles in Ontario",
+      "url": "https://www.publichealthontario.ca/-/media/Documents/M/24/measles-ontario-epi-summary.pdf",
+      "checked": "2026-12-27",
+      "as_of": "2026-12-08",
+      "recheck_by": "2027-01-29",
+      "notes": "From January 1 to December 8, 2026: 7 cases in Toronto and 38 in Ontario. In 2025, during the large outbreak, Ontario had 2,396. Read from a PDF report that comes out every month or two. Move to warn if Toronto passes 10 cases in a year or Toronto Public Health reports local spread."
     }
   ]
 }

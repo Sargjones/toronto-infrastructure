@@ -54,7 +54,7 @@ def apply_manual(results, path="manual_readings.json", today=None):
     out = {r["indicator"]: r for r in results}
     for e in entries:
         item = {"indicator": e["indicator"], "sector": e["sector"], "unit": e.get("unit", ""),
-                "source": e["source"], "url": e["url"], "data_date": e["checked"],
+                "source": e["source"], "url": e["url"], "data_date": e.get("as_of", e["checked"]),
                 "retrieved_at": e["checked"] + "T00:00:00Z", "checked_by_hand": True}
         if today <= date.fromisoformat(e["recheck_by"]):
             item.update(value=e["value"], status=e["status"], display=e.get("display", ""),
@@ -64,6 +64,10 @@ def apply_manual(results, path="manual_readings.json", today=None):
         else:
             item.update(value=None, status="manual",
                         notes=f"Hand-checked reading expired {e['recheck_by']}. Re-check: {e['url']}")
+            for extra in ("unions", "union_sources"):
+                item.pop(extra, None)
+        if item.get("value") is not None:
+            item.update({k: e[k] for k in ("unions", "union_sources") if k in e})
         out[e["indicator"]] = item
     return list(out.values())
 
@@ -128,6 +132,47 @@ def flag_stuck(results, folder=".", today=None):
     return problems
 
 
+# These can change within hours, so waiting for the next run would miss them. They are
+# read a second time in the same run instead.
+FAST = ("Air Quality (AQHI)", "TTC Subway Service Status", "Pearson Weather Impact",
+        "Boil Water Advisories")
+# Read from wording on a web page, where the same misreading would simply happen twice.
+# A person is asked to look at the page as well.
+READ_FROM_TEXT = ("Enbridge Dawn System Status", "Boil Water Advisories")
+
+
+def confirm_alerts(results, recheck=None, folder="."):
+    """
+    A new alert must be seen twice before it shows as one (added 2026-12-27).
+    Until then it shows as a warning marked "being confirmed". Alerts already confirmed,
+    and readings a person checked, are left alone. Returns alerts a person should check.
+    """
+    before = {}
+    try:
+        with open(os.path.join(folder, "tii_data_latest.json"), encoding="utf-8") as f:
+            before = {r["indicator"]: r for r in json.load(f)["results"]}
+    except (OSError, ValueError, KeyError):
+        pass
+    look = []
+    for r in results:
+        if r.get("status") != "alert" or r.get("checked_by_hand"):
+            continue
+        name, old = r["indicator"], before.get(r["indicator"], {})
+        known = old.get("status") == "alert" and not old.get("needs_second_check")
+        seen = known or bool(old.get("pending_alert"))
+        if not seen and name in FAST and recheck:
+            again = recheck(name)
+            seen = bool(again) and again.get("status") == "alert"
+        if not seen:
+            r.update(status="warn", pending_alert=True)
+            r["notes"] = "First check at alert level. It will show as an alert if the next check agrees. " + r.get("notes", "")
+        if name in READ_FROM_TEXT and not known:
+            look.append({"indicator": f"{name}, new alert",
+                         "reason": "This alert was read from wording on a web page. Please check the page: "
+                                   + (r.get("display") or r.get("threshold_note") or ""), "url": r.get("url")})
+    return look
+
+
 HISTORY = ["Total Generation (MW)", "Nuclear Output (MW)", "Hydro Output (MW)", "Gas Output (MW)",
            "Wind Output (MW)", "Active Water Outages", "Fuel Price — Toronto", "Shelter Occupancy",
            "Brent Crude Price", "Ontario Demand (MW)", "Dawn Hub Gas Storage (Ontario)",
@@ -138,7 +183,7 @@ HISTORY = ["Total Generation (MW)", "Nuclear Output (MW)", "Hydro Output (MW)", 
            "Bank of Canada Policy Rate", "CAD/USD Exchange Rate", "Toronto Unemployment Rate",
            "TRREB Sales-to-New-Listings Ratio", "TRREB Average Selling Price",
            "Monthly Bankruptcy Filings", "Pearson Weather Impact", "TTC Subway Service Status",
-           "Mpox Cases", "Active Outbreaks in Care Settings"]
+           "Mpox Cases", "Active Outbreaks in Care Settings", "Measles Cases"]
 
 # Older figures that were wrong or frozen when they were collected. They stay in the
 # daily files as published, but are never charted.
@@ -232,11 +277,11 @@ def write_history(folder=".", get=None):
                   ensure_ascii=False, separators=(",", ":"))
 
 
-def write_health(results, problems, folder="."):
+def write_health(results, problems, folder=".", look=()):
     failed = [{"indicator": r["indicator"], "reason": r.get("notes", "")[:200], "url": r.get("url")}
               for r in results if r.get("status") == "error" and not r.get("stuck")]
     due = [{"indicator": r["indicator"], "reason": r["notes"], "url": r["url"]}
-           for r in results if r.get("checked_by_hand") and r["value"] is None]
+           for r in results if r.get("checked_by_hand") and r["value"] is None] + list(look)
     with open(os.path.join(folder, "tii_health.json"), "w", encoding="utf-8") as f:
         json.dump({"checked_at": datetime.utcnow().isoformat() + "Z", "stuck": problems,
                    "recheck_due": due, "failed": failed}, f, indent=2, ensure_ascii=False)
