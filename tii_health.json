@@ -1,13 +1,21 @@
 {
-  "checked_at": "2026-12-27T21:51:35.366960Z",
+  "checked_at": "2026-12-27T21:59:36.443236Z",
   "stuck": [],
   "recheck_due": [],
   "failed": [],
   "held": [],
   "red": [
     {
-      "indicator": "Grocery Price Inflation (Food CPI)",
-      "body": "Grocery Price Inflation (Food CPI) is at alert level.\n\nReading: 203.4 CPI index (2002=100)\nWhy: Food CPI critical — above index 185\nBoard: https://data.criticalto.ca/#sector-food\nSource: https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+      "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
+      "body": "Wastewater Signal — COVID-19 (SARS-CoV-2) is at alert level.\n\nReading: 3 High\nWhy: COVID-19 (SARS-CoV-2) at High in Toronto wastewater\nBoard: https://data.criticalto.ca/#sector-health\nSource: https://health-infobase.canada.ca/api/wastewater/table/wastewater_trend"
+    },
+    {
+      "indicator": "Wastewater Signal — Influenza A",
+      "body": "Wastewater Signal — Influenza A is at alert level.\n\nReading: 3 High\nWhy: Influenza A at High in Toronto wastewater\nBoard: https://data.criticalto.ca/#sector-health\nSource: https://health-infobase.canada.ca/api/wastewater/table/wastewater_trend"
+    },
+    {
+      "indicator": "Wastewater Signal — RSV",
+      "body": "Wastewater Signal — RSV is at alert level.\n\nReading: 3 High\nWhy: RSV at High in Toronto wastewater\nBoard: https://data.criticalto.ca/#sector-health\nSource: https://health-infobase.canada.ca/api/wastewater/table/wastewater_trend"
     }
   ]
 }
