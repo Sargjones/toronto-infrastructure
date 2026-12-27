@@ -84,3 +84,29 @@ jobs:
                       body = f"{p['reason']}\n\nSource: {p.get('url') or 'none given'}"
                       subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], check=True)
           PY
+
+      - name: Send a phone alert for each new red reading
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          def gh(*args):
+              return subprocess.run(["gh", "issue", *args], capture_output=True, text=True)
+          red = {f"Now red: {r['indicator']}": r["body"]
+                 for r in json.load(open("tii_health.json", encoding="utf-8")).get("red", [])}
+          listed = gh("list", "--state", "open", "--limit", "200", "--json", "number,title")
+          if listed.returncode:
+              raise SystemExit(listed.stderr)
+          have = {i["title"]: str(i["number"]) for i in json.loads(listed.stdout)
+                  if i["title"].startswith("Now red: ")}
+          for title, body in red.items():
+              if title not in have:
+                  made = gh("create", "--title", title, "--body", body, "--assignee", os.environ["OWNER"])
+                  if made.returncode:
+                      raise SystemExit(made.stderr)
+          for title, number in have.items():
+              if title not in red:
+                  gh("close", number, "--comment", "This reading is no longer at alert level.")
+          PY
