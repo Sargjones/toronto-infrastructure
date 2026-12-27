@@ -935,6 +935,7 @@ def fetch_toronto_boil_advisories():
     advisory_count = 0
     advisory_details = []
     source_url = urls_to_try[0]
+    loaded = False          # a page we could not read is never reported as "none"
 
     for url in urls_to_try:
         try:
@@ -944,6 +945,9 @@ def fetch_toronto_boil_advisories():
             from bs4 import BeautifulSoup as _BS
             soup = _BS(r.content, "html.parser")
             text = soup.get_text(" ", strip=True).lower()
+
+            if "tap water" in text or "drinking water" in text:
+                loaded = True
 
             # Look for advisory language
             if "boil water" in text or "boil-water" in text:
@@ -978,6 +982,10 @@ def fetch_toronto_boil_advisories():
                 break
         except requests.RequestException:
             continue
+
+    if not loaded:
+        return [_err("Boil Water Advisories", "Toronto Water — toronto.ca", source_url,
+                     "The City's tap water pages could not be read, so an advisory cannot be ruled out.")]
 
     notes = (f"Active advisories: {advisory_count}. Details: {advisory_details}."
              if advisory_count > 0
@@ -1097,149 +1105,71 @@ def fetch_trreb_market():
 
 def fetch_tcpl_mainline():
     """
-    TransCanada (TC) Canadian Mainline — Parkway Receipts utilization.
-    Source: Canada Energy Regulator (CER) open data CSV.
-    Updated monthly, daily granularity.
+    TransCanada Mainline use at two points, from the Canada Energy Regulator (CER).
+    The CER publishes daily figures once a quarter, about three months behind.
 
-    Parkway Receipts is the key point measuring gas arriving at the
-    Parkway hub near Toronto — the primary delivery point for GTA supply.
-    Northern Ontario Line is included as secondary context (gas transiting
-    across northern Ontario toward Toronto).
-
-    Utilization = throughput / capacity * 100
-    Normal operating range: 50-80%
-    Warn: >85% sustained (pipeline near capacity, supply stress risk)
-    Alert: >95% sustained (pipeline at capacity, supply emergency risk)
-
-    CSV has ~208,000 rows (2006-present). We read only the last 5,000
-    rows to get recent data efficiently without downloading the full file.
+    Rewritten 2026-12-27: the reading used to be the last single day in the file,
+    which showed 0% for one mild day (September 30). It is now the average for the
+    latest full month, and two years of monthly averages are kept for the charts.
+    Parkway receipts are gas coming FROM Enbridge's Dawn hub, mostly in winter.
     """
     URL = ("https://www.cer-rec.gc.ca/open/energy/throughput-capacity/"
            "tcpl-mainline-throughput-and-capacity.csv")
-
+    SOURCE = "CER — TransCanada Mainline"
+    TARGETS = {"parkway receipts": "TCPL Parkway Receipts (GTA supply)",
+               "northern ontario line": "TCPL Northern Ontario Line"}
     try:
-        r = SESSION.get(URL, timeout=30,
-                        headers={"User-Agent": "Mozilla/5.0 TII-Scraper/2.7"})
+        r = SESSION.get(URL, timeout=60, headers={"User-Agent": "Mozilla/5.0 TII-Scraper/3.6"})
         r.raise_for_status()
-    except requests.RequestException as e:
-        return [_err("TCPL Mainline Parkway Utilization",
-                     "CER Open Data CSV", URL, str(e))]
+        months = _cer_monthly(r.text, TARGETS)
+    except (requests.RequestException, ValueError) as e:
+        return [_err(n, SOURCE, URL, str(e)) for n in TARGETS.values()]
+    out = []
+    for name in TARGETS.values():
+        rows = months.get(name)
+        if not rows:
+            out.append(_err(name, SOURCE, URL, "Key point not found in the CER file"))
+            continue
+        month, use, last_day = rows[-1]
+        tii_checks.SERIES[name] = {"kind": "month", "points": [[m, u] for m, u, _ in rows[-24:]]}
+        out.append(_ok(name, use, "% utilized", SOURCE, URL, last_day,
+                       f"Average for {month}: {use}% of capacity. The CER publishes daily figures "
+                       f"once a quarter, about three months behind. Warn above 85%, alert above 95%."))
+    return out
 
-    try:
-        import io as _io
-        import csv as _csv
 
-        lines = r.text.splitlines()
-        if len(lines) < 2:
-            raise ValueError("CSV appears empty")
-
-        header = lines[0]
-        # Read last 5000 rows for efficiency — covers ~14 months of daily data
-        recent_text = "\n".join([header] + lines[-5000:])
-        reader = _csv.DictReader(_io.StringIO(recent_text))
-
-        # Collect latest rows per key point
-        latest = {}
-        weekly = {}  # store last 7 days per key point
-
-        for row in reader:
-            kp = row.get("Key Point", "").strip().replace("\n", "").replace("\r", "")
-            dt = row.get("Date", "")
-            if not kp or not dt:
-                continue
-            if kp not in latest or dt > latest[kp]["Date"]:
-                latest[kp] = row
-            if kp not in weekly:
-                weekly[kp] = []
-            weekly[kp].append(row)
-
-        # Key points we care about
-        targets = {
-            "Eastern Triangle - Parkway Receipts": "Parkway Receipts (GTA supply)",
-            "Northern Ontario Line":               "Northern Ontario Line",
-        }
-
-        results = []
-        for kp, label in targets.items():
-            # Clean key — CSV has embedded newlines in key point names
-            matched_key = None
-            for k in latest:
-                if kp.lower() in k.lower():
-                    matched_key = k
-                    break
-
-            if not matched_key:
-                results.append(_err(f"TCPL {label}", "CER Open Data", URL,
-                                    f"Key point '{kp}' not found in CSV"))
-                continue
-
-            row = latest[matched_key]
-            ref_date = row.get("Date", "unknown")
-
-            try:
-                cap = float(row.get("Capacity (1000 m3/d)", 0) or 0)
-                thr = float(row.get("Throughput (1000 m3/d)", 0) or 0)
-            except (ValueError, TypeError):
-                results.append(_err(f"TCPL {label}", "CER Open Data", URL,
-                                    "Could not parse capacity/throughput values"))
-                continue
-
-            if cap <= 0:
-                results.append(_err(f"TCPL {label}", "CER Open Data", URL,
-                                    f"Capacity is zero for {matched_key}"))
-                continue
-
-            util = round(thr / cap * 100, 1)
-
-            # 7-day average utilization
-            recent_rows = sorted(weekly.get(matched_key, []),
-                                 key=lambda x: x.get("Date", ""))[-7:]
-            if len(recent_rows) >= 3:
-                utils = []
-                for rr in recent_rows:
-                    try:
-                        rc = float(rr.get("Capacity (1000 m3/d)", 0) or 0)
-                        rt = float(rr.get("Throughput (1000 m3/d)", 0) or 0)
-                        if rc > 0:
-                            utils.append(rt / rc * 100)
-                    except (ValueError, TypeError):
-                        pass
-                avg_util = round(sum(utils) / len(utils), 1) if utils else util
-                avg_note = f" 7-day avg: {avg_util}%."
-            else:
-                avg_util = util
-                avg_note = ""
-
-            tier_context = (
-                "Tier 2 — Continental supply chain. "
-                "TCPL Mainline moves western Canadian gas east across Ontario. "
-                "Elevated utilization here precedes Tier 3 stress (IESO gas peaker dispatch, "
-                "Toronto pump price) by days to weeks. "
-                "Chain: Brent/NGAS (Tier 1) → TCPL utilization (Tier 2) → "
-                "IESO gas output / pump price (Tier 3). "
-            ) if "Parkway" in label else (
-                "Tier 2 — Continental supply chain. "
-                "Northern Ontario Line transits gas from western fields toward Parkway/GTA. "
-                "Upstream constraint here feeds into Parkway pressure before reaching "
-                "Toronto-area consumers and IESO gas peakers (Tier 3). "
-            )
-            notes = (f"{tier_context}"
-                     f"Throughput: {thr:,.0f} / Capacity: {cap:,.0f} (1000 m³/day). "
-                     f"Utilization: {util}%.{avg_note} "
-                     f"Normal range 50-80%. Warn >85% (near capacity), Alert >95% (emergency risk). "
-                     f"⚠ Data lag: CER publishes quarterly (~3 month lag). "
-                     f"Source: CER open data (TransCanada Mainline throughput CSV).")
-
-            results.append(_ok(f"TCPL {label}", util, "% utilized",
-                               "CER — TransCanada Mainline", URL,
-                               ref_date, notes))
-
-        return results if results else [_err("TCPL Mainline", "CER Open Data",
-                                            URL, "No matching key points found")]
-
-    except Exception as e:
-        return [_err("TCPL Mainline Parkway Utilization",
-                     "CER Open Data CSV", URL, f"Parse error: {e}")]
+def _cer_monthly(text, targets):
+    """{indicator: [(YYYY-MM, average % of capacity, last day), ...]} for full months."""
+    import csv
+    import io
+    reader = csv.DictReader(io.StringIO(text))
+    def col(start):
+        for c in reader.fieldnames or []:
+            if " ".join(c.replace("\ufeff", "").split()).lower().startswith(start):
+                return c
+        raise ValueError(f"No '{start}' column in the CER file")
+    kp, dt, cap, thr = col("key point"), col("date"), col("capacity"), col("throughput")
+    days = defaultdict(lambda: [0.0, 0.0])          # (indicator, day) -> [throughput, capacity]
+    for row in reader:
+        point = " ".join((row[kp] or "").split()).lower()
+        name = next((n for k, n in targets.items() if k in point), None)
+        try:
+            day = date.fromisoformat((row[dt] or "").strip()[:10])
+            t, c = float(row[thr] or 0), float(row[cap] or 0)
+        except (ValueError, TypeError):
+            continue
+        if name and c > 0:
+            d = days[name, day]
+            d[0] += t
+            d[1] = max(d[1], c)
+    by = defaultdict(list)
+    for (name, day), (t, c) in days.items():
+        by[name, f"{day:%Y-%m}"].append((day, t / c * 100))
+    out = defaultdict(list)
+    for (name, month), v in sorted(by.items()):
+        if len(v) >= 26:
+            out[name].append((month, round(sum(x for _, x in v) / len(v), 1), str(max(v)[0])))
+    return out
 
 
 def fetch_pearson_notams():
@@ -2564,6 +2494,38 @@ def fetch_osb_insolvency():
                 f"Ontario 2025: 52,838 (~4,403/month).")]
 
 
+def _enbridge_notices(page):
+    """
+    (severity, one line) from the operational notices on the page, or (None, "")
+    if that section cannot be found. Only notices about gas moving toward Parkway,
+    the way into Toronto, count.
+    """
+    end = page.find("Distribution Service Areas Status")
+    start = page.rfind("Operational notice", 0, end if end > 0 else len(page))
+    if start < 0:
+        return None, ""
+    block = page[start:end if end > 0 else len(page)]
+    if "no operational notices at this time" in block.lower():
+        return 0, ""
+    stamp = re.compile(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4}),? \d{1,2}:\d{2} [AP]M")
+    marks = list(stamp.finditer(block))
+    if not marks:
+        return None, ""
+    worst, line = 0, ""
+    for i, m in enumerate(marks):
+        body = block[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(block)].lower()
+        if not re.search(r"to\s+parkway", body):
+            continue
+        firm = re.search(r"firm (transportation |transport )?services? (is|are|may be|will be)?\s*"
+                         r"(impacted|affected|interrupted|curtailed|reduced)", body)
+        sev = 2 if firm else 1
+        if sev > worst:
+            worst = sev
+            line = (f"{'Firm service limits' if firm else 'Limits on interruptible service'} "
+                    f"from Dawn to Parkway, posted {m[1]} {int(m[2])}")
+    return worst, line
+
+
 def fetch_enbridge_operational_status():
     """
     Enbridge Gas — Dawn Hub operational status and path constraints.
@@ -2654,8 +2616,21 @@ def fetch_enbridge_operational_status():
         elif total_paths > 0:
             signals.append(f"Traffic signal TDs: {total_paths} all-green")
 
+        # ── Signal 4: operational notices (added 2026-12-27) ─────────────────
+        # Limits on the Dawn-to-Parkway path are posted here, not in the table above.
+        # The old search never matched them, so the board said "no limits" while a
+        # pressure restriction posted December 1, 2026 was in force.
+        page = soup.get_text(" ", strip=True)
+        note_sev, note_text = _enbridge_notices(page)
+        if note_sev is None:
+            return [_err("Enbridge Dawn System Status", SOURCE, URL,
+                         "Could not find the operational notices section, so limits cannot be ruled out.")]
+        if note_sev > 0:
+            severity = max(severity, note_sev)
+            signals.append(note_text)
+
         # ── Sanity check ─────────────────────────────────────────────────────
-        if total_paths == 0 and not notice_paths and banner_sev == 0:
+        if total_paths == 0 and not notice_paths and banner_sev == 0 and note_sev == 0:
             return [_manual(
                 "Enbridge Dawn System Status", SOURCE,
                 "Page returned no parseable status data — possible structure change. "
@@ -2696,6 +2671,9 @@ def fetch_enbridge_operational_status():
 
         result = _ok("Enbridge Dawn System Status", severity, "",
                      SOURCE, URL, str(date.today()), notes)
+        result["notices_read"] = True
+        if note_text:
+            result["display"] = note_text
         if severity == 2:
             result["status"] = "alert"
             result["threshold_note"] = ("Firm services impacted on Dawn system — "
@@ -3258,7 +3236,7 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
             gen_note = (f", {len(_IESO_GENERATOR_CACHE.get('generators', []))} generators"
                         if _IESO_GENERATOR_CACHE else "")
             print(f"  Output written to: {path}{gen_note}")
-        tii_checks.write_history()
+        tii_checks.write_history(get=SESSION.get)
         tii_checks.write_health(results, problems)
 
     return results

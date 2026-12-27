@@ -137,7 +137,7 @@ HISTORY = ["Total Generation (MW)", "Nuclear Output (MW)", "Hydro Output (MW)", 
            "Grocery Price Inflation (Food CPI)", "All-items CPI (Canada)",
            "Bank of Canada Policy Rate", "CAD/USD Exchange Rate", "Toronto Unemployment Rate",
            "TRREB Sales-to-New-Listings Ratio", "TRREB Average Selling Price",
-           "Monthly Bankruptcy Filings"]
+           "Monthly Bankruptcy Filings", "Pearson Weather Impact", "TTC Subway Service Status"]
 
 # Older figures that were wrong or frozen when they were collected. They stay in the
 # daily files as published, but are never charted.
@@ -151,7 +151,55 @@ GOOD_FROM = {
 }
 
 
-def write_history(folder="."):
+# Official past figures for readings the board could not chart from its own files.
+# {indicator: {"kind": "hour" | "month" | "step", "points": [[when, value], ...]}}
+# fetch_tcpl_mainline() adds the two pipelines while it has the CER file open.
+SERIES = {}
+
+
+def fetch_series(get, today=None):
+    """Hourly demand (IESO, last 7 days) and the policy rate (Bank of Canada, 5 years)."""
+    today = today or date.today()
+    try:
+        rows = []
+        for year in ((today.year - 1, today.year) if today.timetuple().tm_yday < 12 else (today.year,)):
+            r = get(f"https://reports-public.ieso.ca/public/Demand/PUB_Demand_{year}.csv", timeout=45)
+            if r.status_code == 404:        # the new year's file appears a day or two late
+                continue
+            r.raise_for_status()
+            for line in r.text.splitlines():
+                p = line.split(",")
+                if re.match(r"\d{4}-\d\d-\d\d$", p[0]) and len(p) >= 4 and p[3].strip():
+                    rows.append([f"{p[0]}T{int(p[1]) - 1:02d}", int(float(p[3]))])
+        if len(rows) >= 168 and date.fromisoformat(rows[-1][0][:10]) >= today - timedelta(days=4):
+            SERIES["Ontario Demand (MW)"] = {"kind": "hour", "points": rows[-168:]}
+    except Exception as e:
+        print(f"  Demand history not updated: {e}")
+    try:
+        r = get("https://www.bankofcanada.ca/valet/observations/V39079/json"
+                f"?start_date={today.year - 5}-{today:%m}-01", timeout=45)
+        r.raise_for_status()
+        obs = sorted((o["d"], float(o["V39079"]["v"])) for o in r.json()["observations"]
+                     if (o.get("V39079") or {}).get("v") not in (None, ""))
+        if len(obs) > 1 and obs[-1][1] != obs[-2][1]:
+            obs.pop()                       # the newest figure can be provisional
+        pts = [list(o) for i, o in enumerate(obs) if i == 0 or o[1] != obs[i - 1][1]]
+        if len(pts) > 2:
+            SERIES["Bank of Canada Policy Rate"] = {"kind": "step", "points": pts + [list(obs[-1])]}
+    except Exception as e:
+        print(f"  Policy rate history not updated: {e}")
+
+
+def write_history(folder=".", get=None):
+    path = os.path.join(folder, "tii_history.json")
+    try:                                    # keep the last good series if a source is down
+        with open(path, encoding="utf-8") as f:
+            series = json.load(f).get("series", {})
+    except (OSError, ValueError):
+        series = {}
+    if get:
+        fetch_series(get)
+    series.update(SERIES)
     days, status = {}, []
     for path in sorted(glob.glob(os.path.join(folder, "tii_data_*.json"))):
         m = DAILY.search(path)
@@ -179,7 +227,7 @@ def write_history(folder="."):
                     break
                 since[name] = f"{day[:4]}-{day[4:6]}-{day[6:]}"
     with open(os.path.join(folder, "tii_history.json"), "w", encoding="utf-8") as f:
-        json.dump({"fields": HISTORY, "since": since, "days": days}, f,
+        json.dump({"fields": HISTORY, "since": since, "series": series, "days": days}, f,
                   ensure_ascii=False, separators=(",", ":"))
 
 
