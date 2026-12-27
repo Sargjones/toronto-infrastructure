@@ -42,7 +42,8 @@ jobs:
       - name: Archive weekly snapshot
         if: github.event.schedule == '0 8 * * 0'
         run: |
-          WEEK=$(date -u +"%Y-W%V")
+          # %G is the year the week belongs to. January 3, 2027 is still in 2026-W53.
+          WEEK=$(date -u +"%G-W%V")
           echo "Archiving week: ${WEEK}"
 
           mkdir -p archive
@@ -64,6 +65,7 @@ jobs:
       - name: Commit updated JSON
         run: |
           git add tii_data_latest.json tii_data_$(date -u +%Y%m%d).json tii_history.json tii_health.json || true
+          git add alerts.json feeds || true
           git diff --cached --quiet || git commit -m "data: scraper run $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
 
