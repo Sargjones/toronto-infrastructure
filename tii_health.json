@@ -1,6 +1,37 @@
 {
-  "checked_at": "2026-12-27T20:19:29.439962Z",
+  "checked_at": "2026-12-27T21:12:42.399417Z",
   "stuck": [],
   "recheck_due": [],
-  "failed": []
+  "failed": [
+    {
+      "indicator": "TCPL Parkway Receipts (GTA supply)",
+      "reason": "ERROR: HTTPSConnectionPool(host='www.cer-rec.gc.ca', port=443): Max retries exceeded with url: /open/energy/throughput-capacity/tcpl-mainline-throughput-and-capacity.csv (Caused by ConnectTimeoutError",
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/tcpl-mainline-throughput-and-capacity.csv"
+    },
+    {
+      "indicator": "TCPL Northern Ontario Line",
+      "reason": "ERROR: HTTPSConnectionPool(host='www.cer-rec.gc.ca', port=443): Max retries exceeded with url: /open/energy/throughput-capacity/tcpl-mainline-throughput-and-capacity.csv (Caused by ConnectTimeoutError",
+      "url": "https://www.cer-rec.gc.ca/open/energy/throughput-capacity/tcpl-mainline-throughput-and-capacity.csv"
+    },
+    {
+      "indicator": "Wastewater Virus Signal",
+      "reason": "ERROR: HTTPSConnectionPool(host='health-infobase.canada.ca', port=443): Max retries exceeded with url: /api/wastewater/table/wastewater_trend (Caused by ConnectTimeoutError(<HTTPSConnection(host='heal",
+      "url": "https://health-infobase.canada.ca/api/wastewater/table/wastewater_trend"
+    },
+    {
+      "indicator": "Mpox Cases",
+      "reason": "ERROR: The sentence with the case total was not found on the page",
+      "url": "https://www.toronto.ca/community-people/health-wellness-care/health-programs-advice/mpox/"
+    },
+    {
+      "indicator": "Air Quality (AQHI)",
+      "reason": "ERROR: HTTPSConnectionPool(host='weather.gc.ca', port=443): Max retries exceeded with url: /airquality/pages/onaq-001_e.html (Caused by ConnectTimeoutError(<HTTPSConnection(host='weather.gc.ca', port=",
+      "url": "https://weather.gc.ca/airquality/pages/onaq-001_e.html"
+    },
+    {
+      "indicator": "Monthly Bankruptcy Filings",
+      "reason": "ERROR: HTTPSConnectionPool(host='ised-isde.canada.ca', port=443): Max retries exceeded with url: /site/office-superintendent-bankruptcy/sites/default/files/documents/insolvency_statistiques_insolvabil",
+      "url": "https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/sites/default/files/documents/insolvency_statistiques_insolvabilite-october-2026.xlsx"
+    }
+  ]
 }
