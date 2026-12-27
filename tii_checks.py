@@ -130,23 +130,57 @@ def flag_stuck(results, folder=".", today=None):
 
 HISTORY = ["Total Generation (MW)", "Nuclear Output (MW)", "Hydro Output (MW)", "Gas Output (MW)",
            "Wind Output (MW)", "Active Water Outages", "Fuel Price — Toronto", "Shelter Occupancy",
-           "Brent Crude Price"]
+           "Brent Crude Price", "Ontario Demand (MW)", "Dawn Hub Gas Storage (Ontario)",
+           "Active Watermain Breaks", "Shelter System Capacity", "Air Quality (AQHI)",
+           "Wastewater Signal — COVID-19 (SARS-CoV-2)", "Wastewater Signal — Influenza A",
+           "Wastewater Signal — Influenza B", "Wastewater Signal — RSV",
+           "Grocery Price Inflation (Food CPI)", "All-items CPI (Canada)",
+           "Bank of Canada Policy Rate", "CAD/USD Exchange Rate", "Toronto Unemployment Rate",
+           "TRREB Sales-to-New-Listings Ratio", "TRREB Average Selling Price",
+           "Monthly Bankruptcy Filings"]
+
+# Older figures that were wrong or frozen when they were collected. They stay in the
+# daily files as published, but are never charted.
+GOOD_FROM = {
+    "Ontario Demand (MW)": "20261227",             # frozen at 13,513.1 from March
+    "Bank of Canada Policy Rate": "20261227",      # typed in at 2.25
+    "Active Water Outages": "20261227",            # counted repairs already finished
+    "Active Watermain Breaks": "20261227",         # same fault
+    "Dawn Hub Gas Storage (Ontario)": "20260417",  # misread table
+    "Grocery Price Inflation (Food CPI)": "20260411",  # wrong series
+}
 
 
 def write_history(folder="."):
-    days = {}
+    days, status = {}, []
     for path in sorted(glob.glob(os.path.join(folder, "tii_data_*.json"))):
         m = DAILY.search(path)
         if not m:
             continue
         try:
             with open(path, encoding="utf-8") as f:
-                v = {r["indicator"]: r.get("value") for r in json.load(f)["results"]}
+                rows = {r["indicator"]: r for r in json.load(f)["results"]}
         except (OSError, ValueError, KeyError):
             continue
-        days[m.group(1)] = [v.get(k) for k in HISTORY]
+        day = m.group(1)
+        days[day] = [rows[k].get("value") if k in rows and day >= GOOD_FROM.get(k, "") else None
+                     for k in HISTORY]
+        status.append((day, {k: r.get("status") for k, r in rows.items()}))
+    # The day each current warning or alert began. Days with no reading do not break the run.
+    since = {}
+    if status:
+        for name, now in status[-1][1].items():
+            if now not in ("warn", "alert"):
+                continue
+            for day, past in reversed(status):
+                if past.get(name) in (None, "manual", "error"):
+                    continue
+                if past[name] != now:
+                    break
+                since[name] = f"{day[:4]}-{day[4:6]}-{day[6:]}"
     with open(os.path.join(folder, "tii_history.json"), "w", encoding="utf-8") as f:
-        json.dump({"fields": HISTORY, "days": days}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"fields": HISTORY, "since": since, "days": days}, f,
+                  ensure_ascii=False, separators=(",", ":"))
 
 
 def write_health(results, problems, folder="."):
