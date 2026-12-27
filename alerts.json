@@ -1,0 +1,289 @@
+{
+ "level": {
+  "Total Generation (MW)": "ok",
+  "Nuclear Output (MW)": "ok",
+  "Hydro Output (MW)": "ok",
+  "Gas Output (MW)": "ok",
+  "Wind Output (MW)": "ok",
+  "Solar Output (MW)": "ok",
+  "Biofuel Output (MW)": "ok",
+  "Ontario Demand (MW)": "ok",
+  "Peak Demand Index": "ok",
+  "TCPL Parkway Receipts (GTA supply)": "ok",
+  "TCPL Northern Ontario Line": "ok",
+  "Brent Crude Price": "ok",
+  "Enbridge Dawn System Status": "warn",
+  "Dawn Hub Gas Storage (Ontario)": "ok",
+  "Fuel Price — Toronto": "ok",
+  "Active Water Outages": "ok",
+  "Active Watermain Breaks": "warn",
+  "Boil Water Advisories": "ok",
+  "Wastewater Signal — COVID-19 (SARS-CoV-2)": "alert",
+  "Wastewater Signal — Influenza A": "alert",
+  "Wastewater Signal — Influenza B": "warn",
+  "Wastewater Signal — RSV": "alert",
+  "Mpox Cases": "warn",
+  "Active Outbreaks in Care Settings": "ok",
+  "Shelter System Capacity": "ok",
+  "Shelter Occupancy": "ok",
+  "Grocery Prices, Yearly Change": "ok",
+  "All Prices, Yearly Change": "ok",
+  "Pearson Weather Impact": "ok",
+  "TTC Subway Service Status": "ok",
+  "CN Freight Labour Risk": "warn",
+  "CPKC Freight Labour Risk": "ok",
+  "Air Quality (AQHI)": "ok",
+  "Bank of Canada Policy Rate": "ok",
+  "CAD/USD Exchange Rate": "warn",
+  "Toronto Unemployment Rate": "ok",
+  "TRREB Sales-to-New-Listings Ratio": "ok",
+  "TRREB Average Selling Price": "ok",
+  "Monthly Bankruptcy Filings": "warn",
+  "TPS Sworn Officers": "ok",
+  "TPS Civilian Staff": "ok",
+  "TPS Uniform Fill Rate": "ok",
+  "TPS Community Safety Command Share": "ok",
+  "TPS Specialized Operations Command Share": "ok",
+  "Measles Cases": "ok"
+ },
+ "events": [
+  {
+   "at": "2026-12-10T12:00:00+00:00",
+   "indicator": "Wastewater Signal — Influenza A",
+   "name": "Flu, type A in wastewater",
+   "slug": "flu-type-a-in-wastewater",
+   "sector": "health",
+   "from": null,
+   "to": "alert",
+   "reading": "Level: High",
+   "why": "Influenza A at High in Toronto wastewater"
+  },
+  {
+   "at": "2026-12-16T12:00:00+00:00",
+   "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
+   "name": "COVID-19 in wastewater",
+   "slug": "covid-19-in-wastewater",
+   "sector": "health",
+   "from": null,
+   "to": "alert",
+   "reading": "Level: High",
+   "why": "COVID-19 (SARS-CoV-2) at High in Toronto wastewater"
+  },
+  {
+   "at": "2026-12-23T12:00:00+00:00",
+   "indicator": "Wastewater Signal — RSV",
+   "name": "RSV in wastewater",
+   "slug": "rsv-in-wastewater",
+   "sector": "health",
+   "from": null,
+   "to": "alert",
+   "reading": "Level: High",
+   "why": "RSV at High in Toronto wastewater"
+  }
+ ],
+ "follow": [
+  {
+   "slug": "natural-gas",
+   "name": "Natural gas",
+   "indicator": "Gas Output (MW)",
+   "sector": "energy",
+   "tells": "red"
+  },
+  {
+   "slug": "share-of-peak-demand",
+   "name": "Share of peak demand",
+   "indicator": "Peak Demand Index",
+   "sector": "energy",
+   "tells": "both"
+  },
+  {
+   "slug": "gas-from-dawn-at-parkway",
+   "name": "Gas from Dawn at Parkway",
+   "indicator": "TCPL Parkway Receipts (GTA supply)",
+   "sector": "energy",
+   "tells": "both"
+  },
+  {
+   "slug": "gas-pipeline-across-the-north",
+   "name": "Gas pipeline across the north",
+   "indicator": "TCPL Northern Ontario Line",
+   "sector": "energy",
+   "tells": "both"
+  },
+  {
+   "slug": "brent-crude",
+   "name": "Brent crude",
+   "indicator": "Brent Crude Price",
+   "sector": "energy",
+   "tells": "both"
+  },
+  {
+   "slug": "gas-delivery-from-dawn",
+   "name": "Gas delivery from Dawn",
+   "indicator": "Enbridge Dawn System Status",
+   "sector": "energy",
+   "tells": "both"
+  },
+  {
+   "slug": "gas-in-storage",
+   "name": "Gas in storage",
+   "indicator": "Dawn Hub Gas Storage (Ontario)",
+   "sector": "energy",
+   "tells": "both"
+  },
+  {
+   "slug": "gas-at-the-pump",
+   "name": "Gas at the pump",
+   "indicator": "Fuel Price — Toronto",
+   "sector": "energy",
+   "tells": "both"
+  },
+  {
+   "slug": "water-outages",
+   "name": "Water outages",
+   "indicator": "Active Water Outages",
+   "sector": "water",
+   "tells": "red"
+  },
+  {
+   "slug": "emergency-repairs",
+   "name": "Emergency repairs",
+   "indicator": "Active Watermain Breaks",
+   "sector": "water",
+   "tells": "red"
+  },
+  {
+   "slug": "boil-water-advisories",
+   "name": "Boil water advisories",
+   "indicator": "Boil Water Advisories",
+   "sector": "water",
+   "tells": "both"
+  },
+  {
+   "slug": "covid-19-in-wastewater",
+   "name": "COVID-19 in wastewater",
+   "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
+   "sector": "health",
+   "tells": "both"
+  },
+  {
+   "slug": "flu-type-a-in-wastewater",
+   "name": "Flu, type A in wastewater",
+   "indicator": "Wastewater Signal — Influenza A",
+   "sector": "health",
+   "tells": "both"
+  },
+  {
+   "slug": "flu-type-b-in-wastewater",
+   "name": "Flu, type B in wastewater",
+   "indicator": "Wastewater Signal — Influenza B",
+   "sector": "health",
+   "tells": "both"
+  },
+  {
+   "slug": "rsv-in-wastewater",
+   "name": "RSV in wastewater",
+   "indicator": "Wastewater Signal — RSV",
+   "sector": "health",
+   "tells": "both"
+  },
+  {
+   "slug": "mpox",
+   "name": "Mpox",
+   "indicator": "Mpox Cases",
+   "sector": "health",
+   "tells": "watch"
+  },
+  {
+   "slug": "spaces-in-use",
+   "name": "Spaces in use",
+   "indicator": "Shelter Occupancy",
+   "sector": "health",
+   "tells": "both"
+  },
+  {
+   "slug": "grocery-prices",
+   "name": "Grocery prices",
+   "indicator": "Grocery Prices, Yearly Change",
+   "sector": "food",
+   "tells": "both"
+  },
+  {
+   "slug": "all-prices",
+   "name": "All prices",
+   "indicator": "All Prices, Yearly Change",
+   "sector": "food",
+   "tells": "both"
+  },
+  {
+   "slug": "weather-at-pearson",
+   "name": "Weather at Pearson",
+   "indicator": "Pearson Weather Impact",
+   "sector": "transport_logistics",
+   "tells": "red"
+  },
+  {
+   "slug": "subway",
+   "name": "Subway",
+   "indicator": "TTC Subway Service Status",
+   "sector": "transport_logistics",
+   "tells": "red"
+  },
+  {
+   "slug": "cn-contract-talks",
+   "name": "CN contract talks",
+   "indicator": "CN Freight Labour Risk",
+   "sector": "transport_logistics",
+   "tells": "both"
+  },
+  {
+   "slug": "cpkc-contract-talks",
+   "name": "CPKC contract talks",
+   "indicator": "CPKC Freight Labour Risk",
+   "sector": "transport_logistics",
+   "tells": "both"
+  },
+  {
+   "slug": "air-quality",
+   "name": "Air quality",
+   "indicator": "Air Quality (AQHI)",
+   "sector": "environment",
+   "tells": "red"
+  },
+  {
+   "slug": "one-u-s-dollar-costs",
+   "name": "One U.S. dollar costs",
+   "indicator": "CAD/USD Exchange Rate",
+   "sector": "financial",
+   "tells": "both"
+  },
+  {
+   "slug": "unemployment",
+   "name": "Unemployment",
+   "indicator": "Toronto Unemployment Rate",
+   "sector": "financial",
+   "tells": "both"
+  },
+  {
+   "slug": "homes-sold-for-every-100-listed",
+   "name": "Homes sold for every 100 listed",
+   "indicator": "TRREB Sales-to-New-Listings Ratio",
+   "sector": "financial",
+   "tells": "both"
+  },
+  {
+   "slug": "insolvencies-filed",
+   "name": "Insolvencies filed",
+   "indicator": "Monthly Bankruptcy Filings",
+   "sector": "financial",
+   "tells": "both"
+  },
+  {
+   "slug": "measles",
+   "name": "Measles",
+   "indicator": "Measles Cases",
+   "sector": "health",
+   "tells": "both"
+  }
+ ]
+}
