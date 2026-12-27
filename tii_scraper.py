@@ -37,6 +37,7 @@ from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
+import tii_checks
 
 # Suppress XMLParsedAsHTMLWarning if BeautifulSoup is used on XML
 try:
@@ -325,7 +326,9 @@ def fetch_ieso_generation_mix():
     day_str = ""
 
     for last_day in reversed(daily_blocks):
-        d_el = last_day.find(f"{ns}Day") or last_day.find("Day")
+        d_el = last_day.find(f"{ns}Day")
+        if d_el is None:   # not "or": an element with no children is falsy
+            d_el = last_day.find("Day")
         candidate_day = (d_el.text or "").strip() if d_el is not None else ""
 
         hourly_blocks = (last_day.findall(f".//{ns}HourlyData") or
@@ -407,7 +410,7 @@ def fetch_ieso_generation_mix():
     total_mw = sum(fuel_totals.values())
     # data_date: store ISO date only; hour goes in notes so fmtDate renders cleanly
     data_date = day_str if day_str else str(date.today())
-    hour_note = f"Hour ending {latest_hour:02d}:00 UTC."
+    hour_note = f"Hour ending {latest_hour:02d}:00 EST on {data_date}."
     fuel_summary = ", ".join(f"{k}: {round(v)}MW" for k, v in
                              sorted(fuel_totals.items(), key=lambda x: x[1], reverse=True))
     results = [_ok("Total Generation (MW)", round(total_mw, 1), "MW",
@@ -438,65 +441,63 @@ def fetch_ieso_generation_mix():
 
 def fetch_ieso_ontario_demand():
     """
-    IESO Ontario Demand multiday — also uses ElementTree now.
-    The ashx file is XML. ElementTree handles it correctly.
+    Ontario demand from the IESO Realtime Totals report (5-minute intervals).
+
+    Replaced 2026-12-26: the old Ontario-Demand-multiday file returned the same
+    13,513.1 MW in every run from March to December 2026.
+    IESO times are Eastern Standard Time all year.
     """
     PEAK_REF_MW = 25000
-    url = "https://www.ieso.ca/-/media/Files/IESO/Power-Data/Ontario-Demand-multiday.ashx"
+    SOURCE = "IESO Realtime Totals"
+    url = "https://reports-public.ieso.ca/public/RealtimeTotals/PUB_RealtimeTotals.xml"
 
+    def fail(msg):
+        return [_err("Ontario Demand (MW)", SOURCE, url, msg),
+                _err("Peak Demand Index", SOURCE, url, msg)]
     try:
         r = SESSION.get(url, timeout=TIMEOUT)
         r.raise_for_status()
-    except requests.RequestException as e:
-        return [_err("Peak Demand Index", "IESO Ontario Demand Multiday", url, str(e))]
-
-    demand_val = None
-    try:
         root = ET.fromstring(r.content)
-        ns = root.tag.split("}")[0] + "}" if root.tag.startswith("{") else ""
-        # Search for demand elements
-        for tag in ["OntarioDemand", "Demand", "TotalDemand", "MarketDemand",
-                    "ActualDemand", "ForecastDemand"]:
-            els = root.findall(f".//{ns}{tag}") or root.findall(f".//{tag}")
-            for el in reversed(els):
-                if el.text:
-                    try:
-                        v = float(el.text.strip())
-                        if v > 0:
-                            demand_val = v
-                            break
-                    except ValueError:
-                        pass
-            if demand_val:
-                break
-    except ET.ParseError:
-        pass
+    except (requests.RequestException, ET.ParseError) as e:
+        return fail(str(e))
 
-    # Fallback: numeric scan of content (works even if XML structure changes)
-    if demand_val is None:
-        for line in r.text.splitlines():
-            nums = re.findall(r'\b(\d{4,5}(?:\.\d+)?)\b', line)
-            for n in nums:
-                v = float(n)
-                if 5000 < v < 30000:
-                    demand_val = v
-                    break
-            if demand_val:
-                break
+    def local(el):
+        return el.tag.split("}")[-1]
 
-    if demand_val is None:
-        return [_err("Peak Demand Index", "IESO Ontario Demand Multiday", url,
-                     f"Could not parse demand from {len(r.content)} bytes")]
+    head, latest = {}, None
+    for el in root.iter():
+        if local(el) in ("DeliveryDate", "DeliveryHour"):
+            head.setdefault(local(el), (el.text or "").strip())
+        elif local(el) == "IntervalEnergy":
+            interval, demand = None, None
+            for child in el:
+                if local(child) == "Interval":
+                    interval = int(child.text)
+                elif local(child) == "MQ":
+                    kv = {local(c): (c.text or "").strip() for c in child}
+                    if kv.get("MarketQuantity", "").upper() == "ONTARIO DEMAND" and kv.get("EnergyMW"):
+                        demand = float(kv["EnergyMW"])
+            if interval and demand and (latest is None or interval > latest[0]):
+                latest = (interval, demand)
+    if latest is None or len(head) < 2:
+        return fail("ONTARIO DEMAND not found in report")
 
-    peak_index = round(demand_val / PEAK_REF_MW * 100, 1)
-    return [
-        _ok("Ontario Demand (MW)", demand_val, "MW",
-            "IESO Ontario Demand Multiday", url, date.today()),
-        _ok("Peak Demand Index", peak_index, "% of 2024 peak",
-            "IESO Ontario Demand Multiday", url, date.today(),
-            f"{demand_val} MW ÷ {PEAK_REF_MW} MW × 100"),
-    ]
+    interval, demand = latest
+    as_of = (datetime.fromisoformat(head["DeliveryDate"][:10])
+             + timedelta(hours=int(head["DeliveryHour"]) - 1, minutes=5 * interval))
+    age_h = (datetime.utcnow() - timedelta(hours=5) - as_of).total_seconds() / 3600
+    if age_h > 3:
+        return fail(f"Report is {age_h:.0f} hours old (as of {as_of} EST)")
+    if not 8000 < demand < 30000:
+        return fail(f"Implausible demand value: {demand}")
 
+    note = f"Five minutes ending {as_of:%Y-%m-%d %H:%M} EST."
+    out = [_ok("Ontario Demand (MW)", round(demand, 1), "MW", SOURCE, url, as_of.date(), note),
+           _ok("Peak Demand Index", round(demand / PEAK_REF_MW * 100, 1), "% of 2024 peak",
+               SOURCE, url, as_of.date(), f"{demand} MW ÷ {PEAK_REF_MW} MW × 100. {note}")]
+    for item in out:
+        item["as_of"] = as_of.isoformat() + "-05:00"
+    return out
 
 
 def fetch_brent_crude():
@@ -734,6 +735,25 @@ def fetch_active_water_outages():
         return [_err("Active Water Outages", "Toronto Water ArcGIS API", url,
                      f"API error: {data['error']}")]
 
+    # The City does not always close finished repairs. In September 2026 jobs due
+    # back on July 20 were still being counted. Leave out anything more than 3 days
+    # past its estimated restoration, or 7 days past its start if it has no estimate.
+    now_ms = (datetime.utcnow() - datetime(1970, 1, 1)).total_seconds() * 1000
+    DAY_MS = 86400 * 1000
+
+    def is_current(feat):
+        p = feat.get("properties") or {}
+        due, start = p.get("EstRestorationDateTime"), p.get("WaterOutageEdit7b_DateandTimeof")
+        if isinstance(due, (int, float)) and due > 0:
+            return now_ms - due <= 3 * DAY_MS
+        if isinstance(start, (int, float)) and start > 0:
+            return now_ms - start <= 7 * DAY_MS
+        return True
+
+    listed   = len(features)
+    features = [f for f in features if is_current(f)]
+    overdue  = listed - len(features)
+
     emergency = 0
     planned   = 0
     unknown   = 0
@@ -806,6 +826,7 @@ def fetch_active_water_outages():
             f"Oldest active since: {oldest_str}. "
             f"Earliest est. restoration: {restore_str}. "
             f"Active locations: {addr_str}. "
+            f"{overdue} overdue record(s) left out. "
             f"Source: toronto.ca/no-water-map — real-time feed."),
     ]
 
@@ -1593,7 +1614,8 @@ def fetch_statcan_cpi():
             "Grocery Price Inflation (Food CPI)", food_val,
             "CPI index (2002=100)",
             "StatsCan WDS API (Table 18-10-0004-01)", WDS_URL, food_ref,
-            f"Food purchased from stores, Canada-wide, not seasonally adjusted. "
+            f"{'All food, stores and restaurants' if food_vid == 41690974 else 'Food purchased from stores'}, "
+            f"Canada-wide, not seasonally adjusted. "
             f"Vector v{food_vid}. Released ~6 weeks after reference month."))
     else:
         results.append(_err(
@@ -1909,248 +1931,38 @@ def fetch_ttc_service_status():
 
 def fetch_go_transit_status():
     """
-    GO Transit service status — scrapes gotransit.com/en/service-updates.
-    Returns:
-      - GO Transit Active Alerts: count of current service alerts
-      - GO Transit Service Status: 0=normal, 1=minor alerts, 2=major disruption
-    Lines monitored: Lakeshore East/West, Kitchener, Barrie, Stouffville,
-                     Milton, Richmond Hill, UP Express.
-    GO Transit serves ~70,000 weekday riders across the GTHA.
-    A major disruption cascades immediately into highway congestion and TTC overcrowding.
+    GO Transit. Withdrawn 2026-12-26: the web page scrape matched permanent page
+    text and reported "3 alerts" in every run from March to December 2026.
+    A real feed needs a free Metrolinx Open Data key:
+    https://api.openmetrolinx.com/OpenDataAPI/Help/Registration/en
     """
-    url = "https://www.gotransit.com/en/service-updates"
-    try:
-        r = SESSION.get(url, timeout=TIMEOUT,
-                        headers={"User-Agent": "Mozilla/5.0 TII-Scraper/2.9"})
-        r.raise_for_status()
-    except requests.RequestException as e:
-        return [_err("GO Transit Service Status", "GO Transit — gotransit.com", url, str(e))]
-
-    try:
-        soup = BeautifulSoup(r.content, "html.parser")
-        text = soup.get_text(" ", strip=True).lower()
-
-        # Look for alert/disruption language
-        major_keywords = ["suspended", "no service", "major delay", "service disruption",
-                          "all trains cancelled", "bus bridge", "shuttle bus"]
-        minor_keywords = ["delay", "alert", "disruption", "reduced", "modified service",
-                          "late", "holding"]
-        normal_keywords = ["no service alerts", "no delays", "on schedule",
-                           "service is normal", "good service"]
-
-        # Count alert items — look for list items or alert containers
-        alert_items = soup.find_all(["li", "div", "p"],
-                                    string=lambda t: t and any(
-                                        k in t.lower() for k in minor_keywords))
-        # Also check for structured alert elements
-        for cls in ["alert", "service-alert", "disruption", "notification"]:
-            found = soup.find_all(attrs={"class": lambda c: c and cls in " ".join(c).lower()})
-            alert_items.extend(found)
-
-        alert_count = len(set(str(i) for i in alert_items))
-
-        if any(k in text for k in normal_keywords) and alert_count == 0:
-            severity = 0
-            status_label = "Normal service"
-        elif any(k in text for k in major_keywords):
-            severity = 2
-            status_label = "Major disruption — check gotransit.com for details"
-        elif any(k in text for k in minor_keywords) or alert_count > 0:
-            severity = 1
-            status_label = f"Service alerts active ({alert_count} found)"
-        else:
-            severity = 0
-            status_label = "No disruptions detected"
-
-        notes = (
-            f"{status_label}. "
-            f"GO Transit: 7 rail lines + UP Express, ~70,000 weekday GTHA riders. "
-            f"Severity: 0=Normal, 1=Minor alerts, 2=Major disruption. "
-            f"Source: gotransit.com/en/service-updates (scraped)."
-        )
-        results = [
-            _ok("GO Transit Service Status", severity, "",
-                "GO Transit — gotransit.com", url, str(date.today()), notes),
-        ]
-        if alert_count > 0:
-            results.append(_ok("GO Transit Active Alerts", alert_count, "alerts",
-                               "GO Transit — gotransit.com", url, str(date.today()),
-                               f"Active service alerts detected. Check gotransit.com for line-specific details."))
-        return results
-
-    except Exception as e:
-        return [_err("GO Transit Service Status", "GO Transit — gotransit.com", url, str(e))]
+    return [_manual("GO Transit Service Status", "GO Transit — gotransit.com",
+                    "Not monitored yet. Needs a Metrolinx Open Data key. "
+                    "Check gotransit.com/en/service-updates.")]
 
 
 def fetch_via_rail_status():
     """
-    VIA Rail corridor status — scrapes viarail.ca/en/plan/service-status.
-    Monitors the Quebec City-Windsor Corridor, Canada's busiest intercity rail route.
-    Key trains through Toronto: 50/51 (Toronto-Montreal), 60/61 (Toronto-Ottawa),
-    1/2 (The Canadian, Toronto-Vancouver — weekly).
-    A corridor disruption affects business travel, cargo, and GO/VIA shared infrastructure.
-    Returns severity: 0=Normal, 1=Delays, 2=Cancellations/Major disruption.
+    VIA Rail. Withdrawn 2026-12-26: the web page scrape matched permanent page
+    text and reported "delays" in every run from March to December 2026.
+    VIA publishes no official live feed.
     """
-    url = "https://www.viarail.ca/en/plan/service-status"
-    try:
-        r = SESSION.get(url, timeout=TIMEOUT,
-                        headers={"User-Agent": "Mozilla/5.0 TII-Scraper/2.9"})
-        r.raise_for_status()
-    except requests.RequestException as e:
-        return [_err("VIA Rail Corridor Status", "VIA Rail — viarail.ca", url, str(e))]
-
-    try:
-        soup = BeautifulSoup(r.content, "html.parser")
-        text = soup.get_text(" ", strip=True).lower()
-
-        cancel_keywords  = ["cancelled", "suspended", "no service", "service suspended"]
-        delay_keywords   = ["delay", "late", "disruption", "modified", "held"]
-        normal_keywords  = ["on time", "normal service", "no disruption", "operating normally"]
-
-        # Check specifically for Toronto/corridor mentions
-        toronto_context = any(
-            k in text for k in ["toronto", "windsor", "montreal", "ottawa", "corridor"]
-        )
-
-        if any(k in text for k in cancel_keywords):
-            severity = 2
-            status_label = "Cancellations or suspended service"
-        elif any(k in text for k in delay_keywords):
-            severity = 1
-            status_label = "Delays reported on corridor"
-        elif any(k in text for k in normal_keywords) or not toronto_context:
-            severity = 0
-            status_label = "Normal service"
-        else:
-            severity = 0
-            status_label = "No disruptions detected"
-
-        notes = (
-            f"{status_label}. "
-            f"VIA Rail Quebec City-Windsor Corridor: ~406 trains/week, Canada's busiest intercity route. "
-            f"Toronto trains: 50/51 (Montreal), 60/61 (Ottawa). "
-            f"Corridor runs on CN-owned track — freight congestion and infrastructure work affect schedules. "
-            f"Severity: 0=Normal, 1=Delays, 2=Cancellations. Source: viarail.ca/en/plan/service-status."
-        )
-        return [_ok("VIA Rail Corridor Status", severity, "",
-                    "VIA Rail — viarail.ca", url, str(date.today()), notes)]
-
-    except Exception as e:
-        return [_err("VIA Rail Corridor Status", "VIA Rail — viarail.ca", url, str(e))]
+    return [_manual("VIA Rail Corridor Status", "VIA Rail — viarail.ca",
+                    "Not monitored. VIA publishes no official live status feed. "
+                    "Check tsimobile.viarail.ca.")]
 
 
 def fetch_freight_rail_labour_risk():
     """
-    CN and CP (CPKC) freight rail labour risk — scrapes CN and CPKC news/bargaining pages.
-    A freight rail stoppage halts ~$1B/day in Canadian trade.
-    CN's Oakville Subdivision and Kingston Subdivision are the primary Toronto-area corridors.
-    CN also serves Port of Toronto and the intermodal yard at Brampton/Malport.
-
-    Returns a risk level based on presence of active bargaining/dispute language:
-      0 = No active labour dispute detected
-      1 = Active negotiations underway (elevated risk)
-      2 = Strike notice or lockout imminent/active
-
-    In August 2024 CN and CPKC simultaneously locked out 9,300 workers;
-    the federal government intervened with binding arbitration within 17 hours.
-    Under the Canada Labour Code, rail is not classified as "essential service"
-    meaning full stoppage is legally permitted.
+    CN and CPKC labour risk. The web page scrape was withdrawn 2026-12-26: when a
+    page could not be read it reported "no dispute", and it missed the notice of
+    dispute filed at CN on December 8, 2026. Readings now come from
+    manual_readings.json, each with a source and a re-check date.
     """
-    sources = [
-        ("CN", "https://www.cn.ca/en/media/bargaining-updates/",
-         "CN — cn.ca/media/bargaining-updates"),
-        ("CPKC",    "https://www.cpkcr.com/en/media/news-releases",
-         "CPKC — cpkcr.com/media/news-releases"),
-    ]
-
-    imminent_keywords  = ["strike notice", "lockout", "work stoppage", "job action",
-                          "bargaining deadline", "72-hour notice", "24-hour notice"]
-    active_keywords    = ["bargaining underway", "negotiations underway", "collective agreement expires",
-                          "contract talks", "labour dispute", "at the bargaining table",
-                          "teamsters demand", "tcrc demand", "failed to reach"]
-    resolved_keywords  = ["ratified", "agreement reached", "new contract", "signed",
-                          "arbitration awarded", "tentative agreement", "collective agreement in place",
-                          "three-year deal", "new deal", "agreement imposed"]
-    # These phrases appear on CN/CPKC pages as permanent nav/page-title text
-    # even when no dispute is active — treat as baseline 0
-    nav_false_positive = ["bargaining updates", "media centre", "news releases",
-                          "stay informed with the latest"]
-
-    # Known contract expiry dates — use to flag upcoming negotiation windows
-    CONTRACT_EXPIRY = {
-        "CN":   "2026-12-31",   # 3-yr deal from binding arbitration April 2025
-        "CPKC": "2026-12-31",   # CPKC arbitration award same period
-    }
-
-    results = []
-    for carrier, url, source_label in sources:
-        try:
-            r = SESSION.get(url, timeout=TIMEOUT,
-                            headers={"User-Agent": "Mozilla/5.0 TII-Scraper/2.10"})
-            r.raise_for_status()
-            soup = BeautifulSoup(r.content, "html.parser")
-
-            # Strip nav, header, footer, sidebar before scanning —
-            # these contain permanent "bargaining" menu links causing false positives
-            for tag in soup.find_all(["nav", "header", "footer", "aside",
-                                      "script", "style", "noscript"]):
-                tag.decompose()
-            # Also strip elements with nav-like class/id names
-            for tag in soup.find_all(attrs={"class": lambda c: c and any(
-                    k in " ".join(c).lower() for k in
-                    ["nav", "menu", "header", "footer", "sidebar", "breadcrumb"])}):
-                tag.decompose()
-
-            text = soup.get_text(" ", strip=True).lower()
-
-            # Raised from 1200 to 4000 — CN/CPKC pages are JS-rendered;
-            # nav shell even after stripping can exceed 1200 chars.
-            # Real bargaining news articles contain 4000+ chars of body text.
-            if len(text) < 4000:
-                risk = 0
-                risk_label = "Baseline — page content minimal (JS-rendered or no active updates)"
-            elif any(k in text for k in nav_false_positive):
-                # Page is the static "stay informed" placeholder — no active dispute
-                risk = 0
-                risk_label = "Baseline — dedicated bargaining page exists but no active dispute content"
-            elif any(k in text for k in imminent_keywords):
-                risk = 2
-                risk_label = "Strike/lockout imminent or active"
-            elif any(k in text for k in resolved_keywords):
-                risk = 0
-                risk_label = "Labour agreement in place"
-            elif any(k in text for k in active_keywords):
-                risk = 1
-                risk_label = "Active bargaining underway"
-            else:
-                risk = 0
-                risk_label = "No active labour dispute detected"
-
-            # Add contract expiry context to notes
-            expiry = CONTRACT_EXPIRY.get(carrier, "unknown")
-            expiry_note = (
-                f"Current collective agreement expires {expiry}. "
-                f"Next negotiation window opens ~6 months prior. "
-            ) if expiry != "unknown" else ""
-
-            notes = (
-                f"{carrier}: {risk_label}. "
-                f"{expiry_note}"
-                f"Risk scale: 0=No dispute, 1=Active negotiations, 2=Imminent/active stoppage. "
-                f"A CN/CP simultaneous stoppage halts ~$1B/day in Canadian trade and affects "
-                f"GO Transit commuter lines sharing CN track. "
-                f"Federal government has historically intervened within hours under Canada Labour Code s.107. "
-                f"Source: {url}"
-            )
-            results.append(_ok(f"{carrier} Freight Labour Risk", risk, "",
-                               source_label, url, str(date.today()), notes))
-
-        except Exception as e:
-            results.append(_err(f"{carrier} Freight Labour Risk",
-                                source_label, url, str(e)))
-
-    return results
-
+    return [_manual("CN Freight Labour Risk", "CN — cn.ca",
+                    "Add a checked reading to manual_readings.json."),
+            _manual("CPKC Freight Labour Risk", "CPKC — cpkcr.com",
+                    "Add a checked reading to manual_readings.json.")]
 
 
 def _montreal_notes(teu_val, ref_period, source_url):
@@ -2375,36 +2187,28 @@ def fetch_toronto_aqhi():
 # ══════════════════════════════════════════════════════════════════════════════
 
 def fetch_bank_of_canada_rate():
-    """Bank of Canada — TARGET1 series (working in v1.3)."""
-    for series in ["TARGET1", "AVGTX", "PRIME"]:
-        url = f"https://www.bankofcanada.ca/valet/observations/{series}/json?recent=3"
-        try:
-            r = SESSION.get(url, timeout=TIMEOUT)
-            if r.status_code == 404:
-                continue
-            r.raise_for_status()
-            data = r.json()
-            obs = data.get("observations", [])
-            if not obs:
-                continue
-            latest = obs[-1]
-            entry = latest.get(series, {})
-            rate_str = entry.get("v") if isinstance(entry, dict) else str(entry)
-            rate = float(rate_str)
-            return [_ok("Bank of Canada Policy Rate", rate, "%",
-                        f"Bank of Canada Valet API ({series})", url, latest["d"],
-                        f"Overnight target rate as of {latest['d']}. "
-                        f"Alert threshold: sustained rise signals tightening credit conditions.")]
-        except (requests.RequestException, json.JSONDecodeError, KeyError,
-                ValueError, TypeError):
-            continue
+    """
+    Bank of Canada target for the overnight rate, Valet series V39079.
 
-    # Known fallback value
-    return [_ok("Bank of Canada Policy Rate", 2.25, "%",
-                "Bank of Canada (known value — Valet API series not resolved)", "",
-                "2025-10-29",
-                "⚠ Valet API series name unresolved. Known: 2.25% since Oct 29, 2025. "
-                "Verify at bankofcanada.ca/valet/docs")]
+    Fixed 2026-12-26: the old series names were wrong, so a typed-in 2.25% was
+    shown as current after the rate had risen. There is now no typed-in fallback.
+    The newest observation can be provisional, so a value counts only once two
+    business days in a row agree.
+    """
+    url = "https://www.bankofcanada.ca/valet/observations/V39079/json?recent=10"
+    name, source = "Bank of Canada Policy Rate", "Bank of Canada Valet API (V39079)"
+    try:
+        r = SESSION.get(url, timeout=TIMEOUT)
+        r.raise_for_status()
+        obs = sorted((o["d"], float(o["V39079"]["v"])) for o in r.json()["observations"]
+                     if (o.get("V39079") or {}).get("v") not in (None, ""))
+    except (requests.RequestException, KeyError, ValueError, TypeError) as e:
+        return [_err(name, source, url, str(e))]
+    for older, newer in reversed(list(zip(obs, obs[1:]))):
+        if older[1] == newer[1]:
+            return [_ok(name, newer[1], "%", source, url, newer[0],
+                        f"Target for the overnight rate on {newer[0]}.")]
+    return [_err(name, source, url, "No two consecutive observations agree")]
 
 
 def fetch_cad_usd_rate():
@@ -2430,6 +2234,8 @@ def fetch_cad_usd_rate():
         if not valid:
             return [_err("CAD/USD Exchange Rate", "Bank of Canada Valet API", url,
                          "All recent observations are null (holiday period?)")]
+        # The API can list newest first, so sort by date before taking the last one.
+        valid.sort(key=lambda o: o["d"])
         latest = valid[-1]
         rate = float(latest["FXUSDCAD"]["v"])
         obs_date = latest["d"]
@@ -3401,6 +3207,11 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
         print(f"  📋 {m['indicator']}: {m['source']}")
     results.extend(manual)
 
+    results = tii_checks.apply_manual(results)
+    problems = tii_checks.flag_stuck(results)
+    for p in problems:
+        print(f"  🧊 {p['indicator']}: withdrawn, {p['reason']}")
+
     ok    = sum(1 for r in results if r.get("status") == "ok")
     warn  = sum(1 for r in results if r.get("status") == "warn")
     alert = sum(1 for r in results if r.get("status") == "alert")
@@ -3447,6 +3258,8 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
             gen_note = (f", {len(_IESO_GENERATOR_CACHE.get('generators', []))} generators"
                         if _IESO_GENERATOR_CACHE else "")
             print(f"  Output written to: {path}{gen_note}")
+        tii_checks.write_history()
+        tii_checks.write_health(results, problems)
 
     return results
 

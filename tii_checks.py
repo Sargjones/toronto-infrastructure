@@ -1,0 +1,159 @@
+"""
+tii_checks.py - quality checks run by tii_scraper.py after every scrape.
+
+1. apply_manual():  loads manual_readings.json, figures a person has looked up.
+                    Each has a source, a checked date and a recheck_by date. After
+                    recheck_by the reading drops off the board until re-checked.
+2. flag_stuck():    withdraws any reading that has stopped moving, or whose source
+                    date is too old, instead of showing it as normal.
+3. write_history(): writes tii_history.json, one row a day, for the front page chart.
+4. write_health():  writes tii_health.json. The workflow opens a GitHub issue from it.
+"""
+import glob
+import json
+import os
+import re
+from datetime import date, datetime, timedelta
+
+# Days a reading may stay exactly the same before it is withdrawn. Set just above
+# the longest genuine flat spell in the March-December 2026 archive.
+MAX_SAME = {
+    "Total Generation (MW)": 3, "Nuclear Output (MW)": 3, "Hydro Output (MW)": 3,
+    "Gas Output (MW)": 3, "Wind Output (MW)": 3, "Ontario Demand (MW)": 2,
+    "Peak Demand Index": 2, "Brent Crude Price": 7, "Shelter Occupancy": 5,
+    "Fuel Price — Toronto": 14, "Air Quality (AQHI)": 14,
+    "Dawn Hub Gas Storage (Ontario)": 35,
+}
+# Any other reading that claims to be from today but never changes. Zero is exempt,
+# because "0 outages" can be true for months.
+DEFAULT_SAME = 21
+
+# Maximum age, in days, of the date the source gives for its own figure.
+MAX_AGE = {
+    "CAD/USD Exchange Rate": 6, "Bank of Canada Policy Rate": 6, "Brent Crude Price": 6,
+    "Shelter Occupancy": 5, "Shelter System Capacity": 5, "Wastewater Signal": 28,
+    "CPI": 95, "Toronto Unemployment Rate": 90, "TCPL": 200,
+}
+DAILY = re.compile(r"tii_data_(\d{8})\.json$")
+
+
+def _day(text):
+    try:
+        return date.fromisoformat(str(text)[:10])
+    except ValueError:
+        return None
+
+
+def apply_manual(results, path="manual_readings.json", today=None):
+    today = today or date.today()
+    try:
+        with open(path, encoding="utf-8") as f:
+            entries = json.load(f)["readings"]
+    except FileNotFoundError:
+        return results
+    out = {r["indicator"]: r for r in results}
+    for e in entries:
+        item = {"indicator": e["indicator"], "sector": e["sector"], "unit": e.get("unit", ""),
+                "source": e["source"], "url": e["url"], "data_date": e["checked"],
+                "retrieved_at": e["checked"] + "T00:00:00Z", "checked_by_hand": True}
+        if today <= date.fromisoformat(e["recheck_by"]):
+            item.update(value=e["value"], status=e["status"], display=e.get("display", ""),
+                        notes=f"{e['notes']} Checked by hand {e['checked']}; re-check by {e['recheck_by']}.")
+            if e["status"] in ("warn", "alert"):
+                item["threshold_note"] = e.get("display", "")
+        else:
+            item.update(value=None, status="manual",
+                        notes=f"Hand-checked reading expired {e['recheck_by']}. Re-check: {e['url']}")
+        out[e["indicator"]] = item
+    return list(out.values())
+
+
+def _past(folder, today):
+    """Daily files before today, newest first, as (date, {indicator: value})."""
+    for path in sorted(glob.glob(os.path.join(folder, "tii_data_*.json")), reverse=True):
+        m = DAILY.search(path)
+        if not m:
+            continue
+        day = datetime.strptime(m.group(1), "%Y%m%d").date()
+        if day >= today:
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                rows = json.load(f)["results"]
+        except (OSError, ValueError, KeyError):
+            continue
+        yield day, {r["indicator"]: r["last_value"] if r.get("last_value") is not None
+                    else r.get("value") for r in rows}
+
+
+def _match(table, name):
+    return next((v for k, v in table.items() if k in name), None)
+
+
+def flag_stuck(results, folder=".", today=None):
+    today = today or date.today()
+    live = [r for r in results if r.get("value") is not None and not r.get("checked_by_hand")]
+    since = {r["indicator"]: today for r in live}
+    open_ = {r["indicator"]: r["value"] for r in live}
+    for day, past in _past(folder, today):
+        for name in list(open_):
+            if past.get(name) is None:
+                continue
+            if past[name] == open_[name]:
+                since[name] = day
+            else:
+                del open_[name]
+        if not open_ or (today - day).days > 60:
+            break
+    problems = []
+    for r in live:
+        name, same = r["indicator"], (today - since[r["indicator"]]).days
+        dated = _day(r.get("data_date"))
+        age = (today - dated).days if dated else None
+        limit, max_age = MAX_SAME.get(name), _match(MAX_AGE, name)
+        why = None
+        if max_age is not None and age is not None and age > max_age:
+            why = f"the source figure is {age} days old (limit {max_age})"
+        elif limit is not None and same > limit and r["value"] != 0:
+            why = f"the figure has not changed in {same} days (limit {limit})"
+        elif limit is None and max_age is None and age == 0 and same > DEFAULT_SAME and r["value"] != 0:
+            why = f"it claims to be current but has not changed in {same} days"
+        if why:
+            r.update(last_value=r["value"], value=None, status="error", stuck=True,
+                     notes=f"WITHDRAWN: {why}. Last figure: {r['value']} {r.get('unit') or ''}. "
+                           + r.get("notes", ""))
+            r.pop("threshold_note", None)
+            problems.append({"indicator": name, "reason": why, "last_value": r["last_value"],
+                             "source": r.get("source"), "url": r.get("url")})
+    return problems
+
+
+HISTORY = ["Total Generation (MW)", "Nuclear Output (MW)", "Hydro Output (MW)", "Gas Output (MW)",
+           "Wind Output (MW)", "Active Water Outages", "Fuel Price — Toronto", "Shelter Occupancy",
+           "Brent Crude Price"]
+
+
+def write_history(folder="."):
+    days = {}
+    for path in sorted(glob.glob(os.path.join(folder, "tii_data_*.json"))):
+        m = DAILY.search(path)
+        if not m:
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                v = {r["indicator"]: r.get("value") for r in json.load(f)["results"]}
+        except (OSError, ValueError, KeyError):
+            continue
+        days[m.group(1)] = [v.get(k) for k in HISTORY]
+    with open(os.path.join(folder, "tii_history.json"), "w", encoding="utf-8") as f:
+        json.dump({"fields": HISTORY, "days": days}, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def write_health(results, problems, folder="."):
+    failed = [{"indicator": r["indicator"], "reason": r.get("notes", "")[:200], "url": r.get("url")}
+              for r in results if r.get("status") == "error" and not r.get("stuck")]
+    due = [{"indicator": r["indicator"], "reason": r["notes"], "url": r["url"]}
+           for r in results if r.get("checked_by_hand") and r["value"] is None]
+    with open(os.path.join(folder, "tii_health.json"), "w", encoding="utf-8") as f:
+        json.dump({"checked_at": datetime.utcnow().isoformat() + "Z", "stuck": problems,
+                   "recheck_due": due, "failed": failed}, f, indent=2, ensure_ascii=False)

@@ -595,7 +595,7 @@ const CARD_KNOWLEDGE = {
     title: "Ontario real-time demand",
     body: "Total metered consumption across the Ontario grid in MW. " +
           "Excludes losses and self-generation (e.g. industrial cogen). " +
-          "The IESO publishes this in near-real-time via the Ontario Demand Multiday file, updated hourly. " +
+          "The IESO publishes this in near-real-time via its Realtime Totals report, in five-minute intervals. " +
           "Seasonal baseline: winter peak ~19,000-21,000 MW on cold mornings; summer peak ~22,000-25,000 MW on hot afternoons; overnight minimum ~12,000-14,000 MW."
   },
 
@@ -1367,8 +1367,9 @@ function render(data) {
     if(r.threshold_note && !isManual) {
       noteHtml = `<div class="card-note">${r.threshold_note}</div>`;
     }
-    const contextHtml = (r.context && !isManual)
-      ? `<div class="card-context">${r.context}</div>` : "";
+    const contextText = r.context || (s === "ok" ? r.display : "");
+    const contextHtml = (contextText && !isManual)
+      ? `<div class="card-context">${contextText}</div>` : "";
 
     // Tier badge from notes field (energy only — others use sub-headers now)
     const tierBadge = inferTier(r.notes);
@@ -1393,7 +1394,7 @@ function render(data) {
     card.innerHTML = `
       <div class="card-dot ${dotClass(s)}"></div>
       <div class="card-label">${r.indicator}</div>
-      <div class="card-value">${isManual ? "manual" : fmtValue(r)}</div>
+      <div class="card-value">${s === "error" ? "unavailable" : isManual ? "manual" : (r.display ? ({ok:"Normal",warn:"Watch",alert:"Alert"}[s] || fmtValue(r)) : fmtValue(r))}</div>
       ${!isManual ? `<div class="card-unit">${r.unit||""}</div>` : ""}
       ${contextHtml}
       ${tierHtml}

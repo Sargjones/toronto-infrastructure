@@ -1,0 +1,23 @@
+{
+  "how_to_use": "Figures looked up by a person. Update value, checked and recheck_by (YYYY-MM-DD). After recheck_by the board stops showing the reading. status is ok, warn or alert.",
+  "readings": [
+    {
+      "indicator": "CN Freight Labour Risk", "sector": "transport_logistics",
+      "value": 1, "unit": "", "status": "warn",
+      "display": "Dispute filed; contract ends Dec 31, 2026",
+      "source": "CN — TCRC bargaining updates",
+      "url": "https://www.cn.ca/en/newsroom/bargaining-updates/cn-and-tcrc",
+      "checked": "2026-12-26", "recheck_by": "2027-01-04",
+      "notes": "The Teamsters (TCRC), representing about 6,000 CN train crew and yard staff, filed a notice of dispute on December 8, 2026. The agreement expires December 31, 2026. A conciliation period and a cooling-off period come before any legal strike or lockout. Scale: 0=No dispute, 1=Active dispute or negotiations, 2=Strike or lockout notice."
+    },
+    {
+      "indicator": "CPKC Freight Labour Risk", "sector": "transport_logistics",
+      "value": 0, "unit": "", "status": "ok",
+      "display": "Train crew contract runs to Dec 31, 2027",
+      "source": "CPKC — TCRC bargaining updates",
+      "url": "https://www.cpkcr.com/en/media/TCRC-bargaining-updates",
+      "checked": "2026-12-26", "recheck_by": "2027-03-31",
+      "notes": "CPKC's agreements with the TCRC divisions (train crews and rail traffic controllers) run from January 1, 2024 to December 31, 2027. Scale: 0=No dispute, 1=Active dispute or negotiations, 2=Strike or lockout notice."
+    }
+  ]
+}

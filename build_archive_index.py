@@ -103,8 +103,10 @@ def build_index():
         # Brief
         brief_fname = f"tii_brief_{week}.md"
         brief_path  = ARCHIVE_DIR / brief_fname
-        brief_rel   = f"archive/{brief_fname}" if brief_path.exists() else None
-        intro       = brief_intro(brief_path)
+        # Blank briefs count as absent, so the archive never links to an empty page
+        has_brief   = brief_path.exists() and bool(brief_path.read_text(encoding="utf-8").strip())
+        brief_rel   = f"archive/{brief_fname}" if has_brief else None
+        intro       = brief_intro(brief_path) if has_brief else None
 
         weeks.append({
             "week":        week,
