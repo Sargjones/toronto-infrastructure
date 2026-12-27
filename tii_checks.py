@@ -32,7 +32,7 @@ DEFAULT_SAME = 21
 MAX_AGE = {
     "CAD/USD Exchange Rate": 6, "Bank of Canada Policy Rate": 6, "Brent Crude Price": 6,
     "Shelter Occupancy": 5, "Shelter System Capacity": 5, "Wastewater Signal": 28,
-    "CPI": 95, "Toronto Unemployment Rate": 90, "TCPL": 200,
+    "Mpox Cases": 45, "Active Outbreaks": 30, "CPI": 95, "Toronto Unemployment Rate": 90, "TCPL": 200,
 }
 DAILY = re.compile(r"tii_data_(\d{8})\.json$")
 
@@ -137,7 +137,8 @@ HISTORY = ["Total Generation (MW)", "Nuclear Output (MW)", "Hydro Output (MW)", 
            "Grocery Price Inflation (Food CPI)", "All-items CPI (Canada)",
            "Bank of Canada Policy Rate", "CAD/USD Exchange Rate", "Toronto Unemployment Rate",
            "TRREB Sales-to-New-Listings Ratio", "TRREB Average Selling Price",
-           "Monthly Bankruptcy Filings", "Pearson Weather Impact", "TTC Subway Service Status"]
+           "Monthly Bankruptcy Filings", "Pearson Weather Impact", "TTC Subway Service Status",
+           "Mpox Cases", "Active Outbreaks in Care Settings"]
 
 # Older figures that were wrong or frozen when they were collected. They stay in the
 # daily files as published, but are never charted.

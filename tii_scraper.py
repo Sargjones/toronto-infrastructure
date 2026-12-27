@@ -1348,6 +1348,82 @@ def fetch_ontario_er_capacity():
                     sector="health")]
 
 
+def fetch_mpox_cases():
+    """
+    Confirmed mpox cases from Toronto Public Health's mpox page, which gives a running
+    total in one sentence. On watch while an outbreak is declared. Added 2026-12-27.
+    """
+    url = ("https://www.toronto.ca/community-people/health-wellness-care/"
+           "health-programs-advice/mpox/")
+    name, source = "Mpox Cases", "Toronto Public Health"
+    try:
+        r = SESSION.get(url, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0 TII-Scraper/3.7"})
+        r.raise_for_status()
+    except requests.RequestException as e:
+        return [_err(name, source, url, str(e))]
+    text = BeautifulSoup(r.content, "html.parser").get_text(" ", strip=True)
+    text = " ".join(text.split())
+    day = r"([A-Z][a-z]+ \d{1,2}, \d{4})"
+    m = re.search(rf"As of (?:[A-Z][a-z]+day, )?{day},?[^.]{{0,120}}?confirmed ([\d,]+) "
+                  rf"(?:confirmed )?(?:cases of mpox|mpox cases)[^.]{{0,40}}? since {day}", text)
+    if not m:
+        return [_err(name, source, url, "The sentence with the case total was not found on the page")]
+    as_of = datetime.strptime(m[1], "%B %d, %Y").date()
+    out = _ok(name, int(m[2].replace(",", "")), f"cases since {m[3]}", source, url, as_of,
+              f"Confirmed cases in Toronto from {m[3]} to {m[1]}, reported by Toronto Public Health.")
+    if re.search(r"declar\w* an? mpox outbreak", text) and not re.search(r"outbreak (is|has been|was) (declared )?over", text):
+        out["status"] = "warn"
+        out["threshold_note"] = "Toronto Public Health has declared an outbreak"
+        out["display"] = "Toronto Public Health has declared an outbreak"
+    return [out]
+
+
+def fetch_care_outbreaks():
+    """
+    Active outbreaks in Toronto hospitals, long-term care and retirement homes, by cause.
+    Toronto Open Data, updated Thursdays. This is where norovirus, rhinovirus, human
+    metapneumovirus and other winter viruses show up. Added 2026-12-27.
+    """
+    name, source = "Active Outbreaks in Care Settings", "Toronto Public Health, Open Data"
+    page = "https://open.toronto.ca/dataset/outbreaks-in-toronto-healthcare-institutions/"
+    pkg = _ckan_package("outbreaks-in-toronto-healthcare-institutions")
+    if not pkg:
+        return [_err(name, source, page, "Dataset not found")]
+    def year(res):
+        found = re.findall(r"20\d\d", res.get("name") or "")
+        return int(found[-1]) if found else 0
+    files = sorted((r for r in pkg.get("resources", []) if r.get("datastore_active")), key=year)
+    rows = _ckan_datastore(files[-1]["id"], 5000) if files else []
+    if len(rows) < 1:
+        return [_err(name, source, page, "No records returned")]
+    def field(row, *words):
+        return next((row[k] for k in row if all(w in k.lower() for w in words)), None)
+    if field(rows[0], "active") is None and not any("active" in k.lower() for k in rows[0]):
+        return [_err(name, source, page, f"No 'Active' column. Columns: {list(rows[0])[:12]}")]
+    GROUPS = [("covid", "COVID-19"), ("sars", "COVID-19"), ("influenza a", "flu A"), ("influenza b", "flu B"),
+              ("parainfluenza", "parainfluenza"), ("influenza", "flu"), ("noro", "norovirus"),
+              ("metapneumo", "metapneumovirus"), ("rhino", "rhinovirus"), ("entero", "rhinovirus"),
+              ("respiratory syncytial", "RSV"), ("rsv", "RSV"), ("corona", "common coronaviruses")]
+    causes = Counter()
+    active = 0
+    for row in rows:
+        if str(field(row, "active")).strip().upper() not in ("Y", "YES", "TRUE"):
+            continue
+        active += 1
+        agent = str(field(row, "causative", "1") or field(row, "causative") or "").lower()
+        if "parainfluenza" in agent:
+            causes["parainfluenza"] += 1
+        else:
+            causes[next((g for k, g in GROUPS if k in agent), "cause not named")] += 1
+    stamp = str(files[-1].get("last_modified") or pkg.get("last_refreshed") or "")[:10]
+    named = [f"{g} {n}" for g, n in causes.most_common() if g != "cause not named"]
+    if causes["cause not named"]:
+        named.append(f"not named {causes['cause not named']}")
+    return [_ok(name, active, "active", source, page, stamp or date.today(),
+                f"By cause: {', '.join(named) or 'none'}. Hospitals, long-term care and retirement homes. "
+                f"Updated weekly, on Thursdays.")]
+
+
 def fetch_phac_wastewater():
     """
     PHAC Wastewater Surveillance — Health Infobase API (official REST endpoint).
@@ -2505,6 +2581,9 @@ def _enbridge_notices(page):
     if start < 0:
         return None, ""
     block = page[start:end if end > 0 else len(page)]
+    # The colour key after the notices says "Red Firm services impacted". On its first
+    # live run (2026-12-27) that was read as part of a notice and raised a false alert.
+    block = re.split(r"\bLegend\b", block)[0]
     if "no operational notices at this time" in block.lower():
         return 0, ""
     stamp = re.compile(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4}),? \d{1,2}:\d{2} [AP]M")
@@ -3087,7 +3166,7 @@ SECTOR_SCRAPERS = {
                     fetch_enbridge_operational_status, fetch_dawn_storage_level,
                     fetch_toronto_fuel_price],
     "water":       [fetch_active_water_outages, fetch_toronto_boil_advisories],
-    "health":      [fetch_ontario_er_capacity, fetch_phac_wastewater,
+    "health":      [fetch_ontario_er_capacity, fetch_phac_wastewater, fetch_mpox_cases, fetch_care_outbreaks,
                     fetch_ontario_icu_occupancy, fetch_toronto_shelter],
     "food":        [fetch_statcan_cpi],
     "transport_logistics": [fetch_pearson_notams, fetch_ttc_ridership,
