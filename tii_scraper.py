@@ -1366,7 +1366,7 @@ def fetch_mpox_cases():
     text = " ".join(text.split())
     day = r"([A-Z][a-z]+ \d{1,2}, \d{4})"
     m = re.search(rf"As of (?:[A-Z][a-z]+day, )?{day},?[^.]{{0,120}}?confirmed ([\d,]+) "
-                  rf"(?:confirmed )?(?:cases of mpox|mpox cases)[^.]{{0,40}}? since {day}", text)
+                  rf"(?:confirmed )?(?:cases of mpox|mpox cases|cases)[^.]{{0,40}}? since {day}", text)
     if not m:
         return [_err(name, source, url, "The sentence with the case total was not found on the page")]
     as_of = datetime.strptime(m[1], "%B %d, %Y").date()
@@ -3232,7 +3232,8 @@ def check_network_connectivity():
 
 def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=False,
                      print_generators=False):
-    results = []
+    results, unanswered = [], []
+    NO_ANSWER = re.compile(r"Max retries|timed out|timeout|Connection|50\d Server", re.I)
     if not skip_connectivity_check:
         check_network_connectivity()
 
@@ -3258,6 +3259,28 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
                 print(f"\n     💥 EXCEPTION: {e}")
                 traceback.print_exc()
                 results.append(_err(fn.__name__, "unknown", "unknown", str(e)))
+                items = []
+            if any(i.get("status") == "error" and NO_ANSWER.search(i.get("notes", "")) for i in items):
+                unanswered.append((fn, sector, [i["indicator"] for i in items]))
+
+    # Sites that did not answer get one more try after a pause. On 2026-12-27 four
+    # federal sites timed out in the same run and were fine an hour earlier.
+    if unanswered and not dry_run:
+        print(f"\n  {len(unanswered)} source(s) did not answer. Trying again in 2 minutes.")
+        time.sleep(120)
+        for fn, sector, names in unanswered:
+            try:
+                items = fn()
+            except Exception as e:
+                print(f"  Second try of {fn.__name__} failed: {e}")
+                continue
+            if all(i.get("status") == "error" for i in items):
+                continue
+            for item in items:
+                item["sector"] = sector
+                apply_thresholds(item)
+            results = [r for r in results if r["indicator"] not in names] + items
+            print(f"  Second try of {fn.__name__} worked")
 
     print(f"\n{'='*60}\n  MANUAL-ONLY SOURCES\n{'='*60}")
     manual = get_manual_placeholders()
@@ -3269,6 +3292,11 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
     problems = tii_checks.flag_stuck(results)
     for p in problems:
         print(f"  🧊 {p['indicator']}: withdrawn, {p['reason']}")
+
+    # If a source is down, keep its last good reading for a while, clearly marked
+    results, held, lost = tii_checks.hold_last(results)
+    for r in held:
+        print(f"  ⏸  {r['indicator']}: source not answering, showing the reading from {r['held_from'][:10]}")
 
     # A new alert has to be seen twice before it shows as one
     second = {"Air Quality (AQHI)": fetch_toronto_aqhi, "TTC Subway Service Status": fetch_ttc_service_status,
@@ -3332,7 +3360,7 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
                         if _IESO_GENERATOR_CACHE else "")
             print(f"  Output written to: {path}{gen_note}")
         tii_checks.write_history(get=SESSION.get)
-        tii_checks.write_health(results, problems, look=look)
+        tii_checks.write_health(results, problems, look=look + lost, held=held)
 
     return results
 

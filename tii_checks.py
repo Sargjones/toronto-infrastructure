@@ -141,6 +141,81 @@ FAST = ("Air Quality (AQHI)", "TTC Subway Service Status", "Pearson Weather Impa
 READ_FROM_TEXT = ("Enbridge Dawn System Status", "Boil Water Advisories")
 
 
+HOLD_DAYS = 7
+
+
+def hold_last(results, folder=".", now=None):
+    """
+    When a source does not answer, show its last good reading instead of a blank (added
+    2026-12-27). The reading keeps its own date and is marked with held_from.
+      - Readings that change within hours are held for 12 hours, the rest for 7 days.
+      - Readings that would say "nothing wrong" from a page we could not read are never held.
+    Returns (results, held readings, readings lost for more than 7 days).
+    """
+    now = now or datetime.utcnow()
+    bad = {r["indicator"]: r for r in results if r.get("status") == "error" and not r.get("stuck")}
+    if not bad:
+        return results, [], []
+    paths = [os.path.join(folder, "tii_data_latest.json")] + sorted(
+        glob.glob(os.path.join(folder, "tii_data_2???????.json")), reverse=True)[:HOLD_DAYS + 2]
+    good = {}
+    for path in paths:
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            rows, read = data["results"], data.get("run_timestamp", "")
+        except (OSError, ValueError, KeyError):
+            continue
+        for r in rows:
+            r["_read"] = read
+            if r.get("value") is not None and r.get("status") in ("ok", "warn", "alert"):
+                good.setdefault(r["indicator"], r)
+    try:
+        with open(os.path.join(folder, "tii_history.json"), encoding="utf-8") as f:
+            series = json.load(f).get("series", {})
+    except (OSError, ValueError):
+        series = {}
+
+    def usable(name):
+        r = good.get(name)
+        if not r or name in READ_FROM_TEXT:
+            return None
+        # When we last read it: some sources put their own year in retrieved_at, so use the file's
+        start = str(r.get("held_from") or r.get("_read") or "")[:19]
+        try:
+            hours = (now - datetime.fromisoformat(start)).total_seconds() / 3600
+        except ValueError:
+            return None
+        if hours > (12 if name in FAST else HOLD_DAYS * 24):
+            return None
+        r = dict(r, held_from=start)
+        r.pop("_read", None)
+        pts = series.get(name, {}).get("points") if name.startswith("TCPL") else None
+        if pts:                                     # the monthly average, not one day's figure
+            r["value"] = pts[-1][1]
+        return r
+
+    out, held, lost = [], [], []
+    for r in results:
+        name = r["indicator"]
+        if name not in bad:
+            out.append(r)
+            continue
+        # One failed request stands for all of the wastewater readings
+        names = ([n for n in good if n.startswith("Wastewater Signal")]
+                 if name == "Wastewater Virus Signal" else [name])
+        back = [x for x in map(usable, names) if x]
+        if back:
+            out += back
+            held += back
+        else:
+            out.append(r)
+            if name not in FAST and name not in READ_FROM_TEXT and good.get(name):
+                lost.append({"indicator": name, "reason": f"No reading for more than {HOLD_DAYS} days. "
+                             + r.get("notes", "")[:200], "url": r.get("url")})
+    return out, held, lost
+
+
 def confirm_alerts(results, recheck=None, folder="."):
     """
     A new alert must be seen twice before it shows as one (added 2026-12-27).
@@ -155,7 +230,7 @@ def confirm_alerts(results, recheck=None, folder="."):
         pass
     look = []
     for r in results:
-        if r.get("status") != "alert" or r.get("checked_by_hand"):
+        if r.get("status") != "alert" or r.get("checked_by_hand") or r.get("held_from"):
             continue
         name, old = r["indicator"], before.get(r["indicator"], {})
         known = old.get("status") == "alert" and not old.get("needs_second_check")
@@ -277,11 +352,22 @@ def write_history(folder=".", get=None):
                   ensure_ascii=False, separators=(",", ":"))
 
 
-def write_health(results, problems, folder=".", look=()):
+def write_health(results, problems, folder=".", look=(), held=()):
     failed = [{"indicator": r["indicator"], "reason": r.get("notes", "")[:200], "url": r.get("url")}
               for r in results if r.get("status") == "error" and not r.get("stuck")]
     due = [{"indicator": r["indicator"], "reason": r["notes"], "url": r["url"]}
            for r in results if r.get("checked_by_hand") and r["value"] is None] + list(look)
+    # Confirmed alerts. The workflow opens an issue for each new one, assigned to the owner,
+    # which reaches her phone through the GitHub app, and closes it when the reading recovers.
+    red = [{"indicator": r["indicator"],
+            "body": f"{r['indicator']} is at alert level.\n\n"
+                    f"Reading: {r['value']} {r.get('unit') or ''}\n"
+                    f"Why: {r.get('threshold_note') or r.get('display') or 'over the alert threshold'}\n"
+                    f"Board: https://data.criticalto.ca/#sector-{r.get('sector')}\n"
+                    f"Source: {r.get('url') or 'none given'}"}
+           for r in results if r.get("status") == "alert"]
     with open(os.path.join(folder, "tii_health.json"), "w", encoding="utf-8") as f:
         json.dump({"checked_at": datetime.utcnow().isoformat() + "Z", "stuck": problems,
-                   "recheck_due": due, "failed": failed}, f, indent=2, ensure_ascii=False)
+                   "recheck_due": due, "failed": failed,
+                   "held": [{"indicator": r["indicator"], "from": r["held_from"]} for r in held],
+                   "red": red}, f, indent=2, ensure_ascii=False)
