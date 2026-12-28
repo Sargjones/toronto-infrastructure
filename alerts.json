@@ -3,7 +3,7 @@
   "Total Generation (MW)": "ok",
   "Nuclear Output (MW)": "ok",
   "Hydro Output (MW)": "ok",
-  "Gas Output (MW)": "ok",
+  "Gas Output (MW)": "warn",
   "Wind Output (MW)": "ok",
   "Solar Output (MW)": "ok",
   "Biofuel Output (MW)": "ok",
@@ -29,7 +29,7 @@
   "Grocery Prices, Yearly Change": "ok",
   "All Prices, Yearly Change": "ok",
   "Pearson Weather Impact": "ok",
-  "TTC Subway Service Status": "ok",
+  "TTC Subway Service Status": "warn",
   "CN Freight Labour Risk": "warn",
   "CPKC Freight Labour Risk": "ok",
   "Air Quality (AQHI)": "ok",
@@ -79,6 +79,28 @@
    "to": "alert",
    "reading": "Level: High",
    "why": "RSV at High in Toronto wastewater"
+  },
+  {
+   "at": "2026-12-28T15:29:53+00:00",
+   "indicator": "Gas Output (MW)",
+   "name": "Natural gas",
+   "slug": "natural-gas",
+   "sector": "energy",
+   "from": "ok",
+   "to": "warn",
+   "reading": "3,667.0 MW",
+   "why": "Gas peakers elevated — demand stress signal"
+  },
+  {
+   "at": "2026-12-28T15:29:53+00:00",
+   "indicator": "TTC Subway Service Status",
+   "name": "Subway",
+   "slug": "subway",
+   "sector": "transport_logistics",
+   "from": "ok",
+   "to": "warn",
+   "reading": "1",
+   "why": "Partial TTC subway disruption — segment delay or shuttle operation"
   }
  ],
  "follow": [
