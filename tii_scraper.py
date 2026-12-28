@@ -189,13 +189,12 @@ THRESHOLDS = [
         "Active boil water advisory — significant public health event"),
     # Water outages
     ("Active Water Outages",
-        lambda v: v >= 3,  lambda v: v >= 8,
-        "Multiple active outages — monitor for escalation",
-        "High number of active outages — potential systemic stress"),
-    ("Active Watermain Breaks",
-        lambda v: v >= 2,  lambda v: v >= 5,
-        "Multiple active breaks — elevated infrastructure stress",
-        "High number of active breaks — systemic infrastructure alert"),
+        # The City repairs about 700 watermain breaks a year, or two on an average day, and more
+        # in winter. One or two at once is normal. fetch_active_water_outages() also marks
+        # Watch when 500 or more properties are without water, whatever the count.
+        lambda v: v >= 5,  lambda v: v >= 10,
+        "Five or more places without water at once",
+        "Ten or more places without water at once"),
     # Food
     ("Grocery Prices, Yearly Change",
         lambda v: v > 4,  lambda v: v > 7,
@@ -699,6 +698,33 @@ def fetch_toronto_shelter():
 # SECTOR: HEALTH
 # ══════════════════════════════════════════════════════════════════════════════
 
+def metres_apart(features):
+    """Straight-line distance in metres between two outages, or None if the feed gives no usable position."""
+    from math import radians, sin, cos, asin, sqrt
+
+    def middle(feat):
+        pts = []
+
+        def walk(c):
+            if isinstance(c, (list, tuple)):
+                if len(c) >= 2 and all(isinstance(x, (int, float)) for x in c[:2]):
+                    pts.append(c[:2])
+                else:
+                    for x in c:
+                        walk(x)
+        walk((feat.get("geometry") or {}).get("coordinates"))
+        if not pts:
+            return None
+        lon, lat = (sum(p[k] for p in pts) / len(pts) for k in (0, 1))
+        return (lon, lat) if -79.7 < lon < -79.0 and 43.5 < lat < 43.9 else None
+
+    a, b = middle(features[0]), middle(features[1])
+    if not a or not b:
+        return None
+    x = sin(radians(b[1] - a[1]) / 2) ** 2 + cos(radians(a[1])) * cos(radians(b[1])) * sin(radians(b[0] - a[0]) / 2) ** 2
+    return round(2 * 6371000 * asin(sqrt(x)))
+
+
 def fetch_active_water_outages():
     """
     Toronto Water — active water outages.
@@ -722,7 +748,8 @@ def fetch_active_water_outages():
         "where": "DateandTimeServiceRestored IS NULL AND WaterOutageEdit7b_Bypass <> 1",
         "outFields": "*",
         "f": "geojson",
-        "returnGeometry": "false",
+        "returnGeometry": "true",
+        "outSR": "4326",
     }
     url = BASE + "?" + "&".join(f"{k}={v}" for k, v in params.items())
 
@@ -824,8 +851,7 @@ def fetch_active_water_outages():
     addr_str    = ", ".join(addresses[:5]) + ("..." if len(addresses) > 5 else "")
     props_str   = f"{total_properties:,} properties affected. " if total_properties > 0 else ""
 
-    results = [
-        _ok("Active Water Outages", total, "active outages",
+    outage = _ok("Active Water Outages", total, "active outages",
             "Toronto Water — No Water Map (ArcGIS)", url, str(date.today()),
             f"Emergency repairs: {emergency}, Planned work: {planned}, Other: {unknown}. "
             f"{props_str}"
@@ -833,17 +859,18 @@ def fetch_active_water_outages():
             f"Earliest est. restoration: {restore_str}. "
             f"Active locations: {addr_str}. "
             f"{overdue} overdue record(s) left out. "
-            f"Source: toronto.ca/no-water-map — real-time feed."),
-    ]
+            f"Source: toronto.ca/no-water-map — real-time feed.")
+    outage.update(emergency=emergency, planned=planned, properties=total_properties, places=addresses[:5])
+    if total == 2:
+        apart = metres_apart(features)
+        if apart is not None:
+            outage["apart_m"] = apart
+    if total_properties >= 500:
+        outage.update(status="warn", threshold_note="500 or more properties without water")
+    # Emergency repairs used to be a second reading. It counted the same places again under a
+    # different rule, so one event could read Normal and Watch at once. Merged 2026-12-28.
+    results = [outage]
 
-    if emergency > 0:
-        results.append(_ok("Active Watermain Breaks", emergency, "emergency repairs",
-                           "Toronto Water — No Water Map (ArcGIS)", url,
-                           str(date.today()),
-                           f"Emergency water repairs with service interrupted. "
-                           f"{props_str}"
-                           f"Locations: {addr_str}. "
-                           f"Est. restoration: {restore_str}."))
     if planned > 0:
         results.append(_ok("Planned Maintenance Outages", planned, "outages",
                            "Toronto Water — No Water Map (ArcGIS)", url,
