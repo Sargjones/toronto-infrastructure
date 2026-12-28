@@ -1581,6 +1581,9 @@ def fetch_statcan_cpi():
             continue
         month, value = change[-1]
         tii_checks.SERIES[name] = {"kind": "month", "points": change[-60:]}
+        # The index itself, for the chart of the total rise over five years
+        tii_checks.SERIES[name.replace("Yearly Change", "Index")] = {
+            "kind": "month", "points": [[m, v] for m, v in sorted(index.items())][-61:]}
         five = years_before(month, 5)
         item = _ok(name, value, "% in a year", SOURCE, TABLE, f"{month}-01",
                    f"Index {index[month]} in {month}, against {years_before(month, 1)} a year earlier. "
