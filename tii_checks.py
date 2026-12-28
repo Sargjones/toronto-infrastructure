@@ -9,6 +9,7 @@ tii_checks.py - quality checks run by tii_scraper.py after every scrape.
 3. write_history(): writes tii_history.json, one row a day, for the front page chart.
 4. write_health():  writes tii_health.json. The workflow opens a GitHub issue from it.
 """
+import csv
 import glob
 import json
 import os
@@ -309,6 +310,51 @@ def fetch_series(get, today=None):
             SERIES["Bank of Canada Policy Rate"] = {"kind": "step", "points": pts + [list(obs[-1])]}
     except Exception as e:
         print(f"  Policy rate history not updated: {e}")
+    try:                                    # Ontario's Monday survey of pump prices, the last two years
+        r = get("https://ontario.ca/v1/files/fuel-prices/fueltypesall.csv", timeout=60)
+        r.raise_for_status()
+        SERIES.update(pump_prices(r.content.decode("utf-8-sig", "replace"), today))
+    except Exception as e:
+        print(f"  Ontario pump prices not updated: {e}")
+    try:                                    # share of U.S. refining capacity in use, weekly
+        import xlrd
+        r = get("https://www.eia.gov/dnav/pet/hist_xls/WPULEUS3w.xls", timeout=60)
+        r.raise_for_status()
+        sheet = xlrd.open_workbook(file_contents=r.content).sheet_by_name("Data 1")
+        rows = [sheet.row_values(i)[:2] for i in range(3, sheet.nrows)]
+        pts = [[(date(1899, 12, 30) + timedelta(days=int(d))).isoformat(), round(v, 1)]
+               for d, v in rows if isinstance(d, float) and isinstance(v, float) and 40 < v <= 105]
+        if len(pts) < 104 or date.fromisoformat(pts[-1][0]) < today - timedelta(days=28):
+            raise ValueError("the file is short or out of date")
+        SERIES["U.S. Refinery Use (%)"] = {"kind": "step", "points": pts[-104:]}
+    except Exception as e:
+        print(f"  U.S. refinery use not updated: {e}")
+
+
+def pump_prices(text, today):
+    """Toronto regular and diesel, cents a litre, from Ontario's weekly survey (average of Toronto east and west)."""
+    rows = list(csv.reader(text.splitlines()))
+    head = [h.strip().lower() for h in rows[0]]
+    towns = [i for i, h in enumerate(head) if h.startswith("toronto")]
+    when = next(i for i, h in enumerate(head) if h.startswith("date"))
+    fuel = next(i for i, h in enumerate(head) if h.startswith("fuel type"))
+    if not towns:
+        raise ValueError(f"no Toronto column in {head[:6]}")
+    out, start = {}, (today - timedelta(days=735)).isoformat()
+    for name, want in (("Toronto Regular Gasoline, Weekly", "regular"), ("Toronto Diesel, Weekly", "diesel")):
+        pts = {}
+        for r in rows[1:]:
+            if len(r) <= max(towns + [when, fuel]) or not r[fuel].strip().lower().startswith(want) or r[when][:10] < start:
+                continue
+            got = [float(r[i]) for i in towns if re.fullmatch(r"\d+(\.\d+)?", r[i].strip())]
+            got = [g for g in got if 50 < g < 400]
+            if got and re.fullmatch(r"\d{4}-\d\d-\d\d", r[when][:10]):
+                pts[r[when][:10]] = round(sum(got) / len(got), 1)
+        pts = sorted(map(list, pts.items()))
+        if len(pts) < 20 or date.fromisoformat(pts[-1][0]) < today - timedelta(days=28):
+            raise ValueError(f"too few recent {want} prices ({len(pts)})")
+        out[name] = {"kind": "step", "points": pts}
+    return out
 
 
 def write_history(folder=".", get=None):
