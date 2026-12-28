@@ -146,13 +146,6 @@
    "tells": "red"
   },
   {
-   "slug": "emergency-repairs",
-   "name": "Emergency repairs",
-   "indicator": "Active Watermain Breaks",
-   "sector": "water",
-   "tells": "red"
-  },
-  {
    "slug": "boil-water-advisories",
    "name": "Boil water advisories",
    "indicator": "Boil Water Advisories",
