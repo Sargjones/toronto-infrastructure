@@ -1,18 +1,9 @@
 {
-  "checked_at": "2026-12-29T01:27:57.903140Z",
+  "checked_at": "2026-12-29T14:29:27.547972Z",
   "stuck": [],
   "recheck_due": [],
   "failed": [],
-  "held": [
-    {
-      "indicator": "Grocery Prices, Yearly Change",
-      "from": "2026-12-28T15:29:52"
-    },
-    {
-      "indicator": "All Prices, Yearly Change",
-      "from": "2026-12-28T15:29:52"
-    }
-  ],
+  "held": [],
   "red": [
     {
       "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
