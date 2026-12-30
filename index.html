@@ -107,7 +107,7 @@ const K={
 'Solar Output (MW)':['Solar',mw,'This reading is taken at midnight, so it is almost always zero. It also leaves out most rooftop panels, which connect to local wires.'],
 'Biofuel Output (MW)':['Biofuel',mw,'A small, steady source that includes the Atikokan station in northwestern Ontario, which was converted from coal to wood pellets.'],
 'Ontario Demand (MW)':['Demand right now',mw,'How much electricity Ontario is using, measured every five minutes. It peaks on hot summer afternoons and cold winter evenings.'],
-'Peak Demand Index':['Share of peak demand',pc,'Demand right now, as a share of 25,000 MW, a round figure for a very busy day in 2024.'],
+'Peak Demand Index':['Share of peak demand',pc,'Demand right now, as a share of 25,646 MW, the busiest hour of 2026, on July 14. That was the highest since 2007.'],
 'TCPL Parkway Receipts (GTA supply)':['Gas from Dawn at Parkway',v=>[N(v,1),'% of capacity'],'Gas moving from the Dawn storage hub into the TransCanada line at Parkway, near Milton, on its way to Toronto and points east. It runs mostly in winter, when stored gas is drawn down, so a figure near zero in the warm months is normal. This is the average for the latest full month. The regulator publishes it once a quarter, about three months behind.'],
 'TCPL Northern Ontario Line':['Gas pipeline across the north',v=>[N(v,1),'% of capacity'],'How full the pipeline is that carries Western Canadian gas across northern Ontario. This is the average for the latest full month. The regulator publishes it once a quarter, about three months behind.'],
 'Brent Crude Price':['Brent crude',v=>['US$'+N(v,2),'a barrel'],'The world benchmark for oil. A change here usually reaches Toronto pumps within a few weeks.'],
@@ -162,7 +162,7 @@ const path=(a,w,h,p=3)=>{const x0=tm(a[0][0]),x1=tm(a.at(-1)[0]),v=a.map(q=>q[1]
 const spark=n=>{const a=ser(n);if(a.length<20||new Set(a.map(q=>q[1])).size<4)return'';const z=a.at(-1),dd=new Set(a.map(q=>q[1])).size>60,m=dd?avg(a.map(q=>q[1])):0,p=path(dd?a.map((q,i)=>[q[0],m[i]]):a,220,38),k='g'+Math.random().toString(36).slice(2),e=dd?m.at(-1):z[1];return`<svg class="sk" viewBox="0 0 220 38" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--glow)" stop-opacity=".38"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></linearGradient></defs><path d="${p.d}L217 38L3 38Z" fill="url(#${k})"/><path d="${p.d}" fill="none" stroke="var(--glow)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M${p.X(z[0])} ${p.Y(e)}h.01" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`};
 const nt=(r,re)=>(re.exec(r.notes||'')||[])[1];
 const SHARE=['Peak Demand Index','TPS Community Safety Command Share','TPS Specialized Operations Command Share'];
-const FACT={'Ontario Demand (MW)':()=>{const p=get('Peak Demand Index');return p&&`${N(p.value)}% of a very busy day`},
+const FACT={'Ontario Demand (MW)':()=>{const p=get('Peak Demand Index');return p&&`${N(p.value)}% of this year’s peak`},
 'TCPL Parkway Receipts (GTA supply)':()=>'Runs mostly in winter, when stored gas is drawn down',
 'TCPL Northern Ontario Line':()=>'The main route for gas from Western Canada',
 'Enbridge Dawn System Status':r=>r.display||'No limits posted on the route to Toronto',

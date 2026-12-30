@@ -98,8 +98,8 @@ THRESHOLDS = [
         "Gas peakers at crisis level — grid under significant stress"),
     ("Peak Demand Index",
         lambda v: v > 85,   lambda v: v > 95,
-        "Demand elevated — above 85% of 2024 peak",
-        "Demand critical — above 95% of 2024 peak"),
+        "Demand elevated — above 85% of 2026 peak",
+        "Demand critical — above 95% of 2026 peak"),
     # Water / Shelter
     ("Shelter Occupancy",
         lambda v: v > 4500, lambda v: v > 4700,
@@ -452,7 +452,7 @@ def fetch_ieso_ontario_demand():
     13,513.1 MW in every run from March to December 2026.
     IESO times are Eastern Standard Time all year.
     """
-    PEAK_REF_MW = 25000
+    PEAK_REF_MW = 25646     # July 14, 2026, hour ending 17:00 (IESO Peak Tracker). Update after each summer.
     SOURCE = "IESO Realtime Totals"
     url = "https://reports-public.ieso.ca/public/RealtimeTotals/PUB_RealtimeTotals.xml"
 
@@ -498,7 +498,7 @@ def fetch_ieso_ontario_demand():
 
     note = f"Five minutes ending {as_of:%Y-%m-%d %H:%M} EST."
     out = [_ok("Ontario Demand (MW)", round(demand, 1), "MW", SOURCE, url, as_of.date(), note),
-           _ok("Peak Demand Index", round(demand / PEAK_REF_MW * 100, 1), "% of 2024 peak",
+           _ok("Peak Demand Index", round(demand / PEAK_REF_MW * 100, 1), "% of 2026 peak",
                SOURCE, url, as_of.date(), f"{demand} MW ÷ {PEAK_REF_MW} MW × 100. {note}")]
     for item in out:
         item["as_of"] = as_of.isoformat() + "-05:00"
