@@ -239,6 +239,8 @@
 <!-- Visitor counts by Umami: no cookies, no names. Open any page with ?skipme on the end to leave your own visits out in that browser. -->
 <script>(function(){try{if(location.search==='?skipme')localStorage.setItem('umami.disabled','1')}catch(e){}var n=0,s=[30,120,300],w=['30 seconds','2 minutes','5 minutes'],i=setInterval(function(){if(document.hidden)return;if(++n<s[0])return;try{if(window.umami)umami.track('Stayed '+w[0])}catch(e){}s.shift();w.shift();if(!s.length)clearInterval(i)},1000)})()</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="f42c6a1b-89e3-4489-b12a-da4cd3e1e7be" data-domains="criticalto.ca,www.criticalto.ca,data.criticalto.ca,water.criticalto.ca,waterwatch.criticalto.ca,rail.criticalto.ca,fuel.criticalto.ca,global.criticalto.ca,pei.criticalto.ca"></script>
+<!-- Tells us if a copy of this page is running on someone else's website. It does nothing on ours. -->
+<script>(function(){var h=location.hostname;if(!/^http/.test(location.protocol)||h==='localhost'||h==='127.0.0.1'||h==='criticalto.ca'||h.endsWith('.criticalto.ca'))return;var m=new Image();m.src=location.protocol+'//canarytokens.com/about/traffic/tags/xtyj5tp141nylqeevksm3x1ie/index.html?l='+encodeURI(location.href)+'&r='+encodeURI(document.referrer)})()</script>
 </head>
 <body>
 
