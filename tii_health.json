@@ -1,9 +1,42 @@
 {
-  "checked_at": "2026-12-29T23:02:03.975837Z",
+  "checked_at": "2026-12-30T04:57:13.760737Z",
   "stuck": [],
   "recheck_due": [],
   "failed": [],
-  "held": [],
+  "held": [
+    {
+      "indicator": "TCPL Parkway Receipts (GTA supply)",
+      "from": "2026-12-29T23:02:01"
+    },
+    {
+      "indicator": "TCPL Northern Ontario Line",
+      "from": "2026-12-29T23:02:01"
+    },
+    {
+      "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
+      "from": "2026-12-29T23:02:01"
+    },
+    {
+      "indicator": "Wastewater Signal — Influenza A",
+      "from": "2026-12-29T23:02:01"
+    },
+    {
+      "indicator": "Wastewater Signal — Influenza B",
+      "from": "2026-12-29T23:02:01"
+    },
+    {
+      "indicator": "Wastewater Signal — RSV",
+      "from": "2026-12-29T23:02:01"
+    },
+    {
+      "indicator": "Air Quality (AQHI)",
+      "from": "2026-12-29T23:02:01"
+    },
+    {
+      "indicator": "Monthly Bankruptcy Filings",
+      "from": "2026-12-29T23:02:01"
+    }
+  ],
   "red": [
     {
       "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
