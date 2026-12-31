@@ -3,7 +3,7 @@
   "Total Generation (MW)": "ok",
   "Nuclear Output (MW)": "ok",
   "Hydro Output (MW)": "ok",
-  "Gas Output (MW)": "warn",
+  "Gas Output (MW)": "alert",
   "Wind Output (MW)": "ok",
   "Solar Output (MW)": "ok",
   "Biofuel Output (MW)": "ok",
@@ -112,6 +112,17 @@
    "to": "ok",
    "reading": "0",
    "why": ""
+  },
+  {
+   "at": "2026-12-31T23:07:39+00:00",
+   "indicator": "Gas Output (MW)",
+   "name": "Natural gas",
+   "slug": "natural-gas",
+   "sector": "energy",
+   "from": "warn",
+   "to": "alert",
+   "reading": "5,116.0 MW",
+   "why": "Gas peakers at crisis level — grid under significant stress"
   }
  ],
  "follow": [

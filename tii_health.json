@@ -1,10 +1,14 @@
 {
-  "checked_at": "2026-12-31T13:51:32.873603Z",
+  "checked_at": "2026-12-31T23:07:39.736911Z",
   "stuck": [],
   "recheck_due": [],
   "failed": [],
   "held": [],
   "red": [
+    {
+      "indicator": "Gas Output (MW)",
+      "body": "Gas Output (MW) is at alert level.\n\nReading: 5116.0 MW\nWhy: Gas peakers at crisis level — grid under significant stress\nBoard: https://data.criticalto.ca/#sector-energy\nSource: https://reports-public.ieso.ca/public/GenOutputbyFuelHourly/PUB_GenOutputbyFuelHourly_2026.xml"
+    },
     {
       "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
       "body": "Wastewater Signal — COVID-19 (SARS-CoV-2) is at alert level.\n\nReading: 3 High\nWhy: COVID-19 (SARS-CoV-2) at High in Toronto wastewater\nBoard: https://data.criticalto.ca/#sector-health\nSource: https://health-infobase.canada.ca/api/wastewater/table/wastewater_trend"
