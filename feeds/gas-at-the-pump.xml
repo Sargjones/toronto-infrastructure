@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>CriticalTO: Gas at the pump</title><link>https://data.criticalto.ca/</link><description>Every time Gas at the pump changes level on the Toronto board.</description><language>en-ca</language><atom:link href="https://data.criticalto.ca/feeds/gas-at-the-pump.xml" rel="self" type="application/rss+xml"/>
-</channel></rss>
+<item><title>Watch: Gas at the pump</title><link>https://data.criticalto.ca/#sector-energy</link><guid isPermaLink="false">gas-at-the-pump-2027-01-01T14:27:46-warn</guid><pubDate>Fri, 01 Jan 2027 14:27:46 +0000</pubDate><category>Energy</category><category>Gas at the pump</category><description>153.9 ¢/L. Fuel price elevated — above 150¢/L.</description></item></channel></rss>

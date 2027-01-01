@@ -14,7 +14,7 @@
   "Brent Crude Price": "ok",
   "Enbridge Dawn System Status": "warn",
   "Dawn Hub Gas Storage (Ontario)": "ok",
-  "Fuel Price — Toronto": "ok",
+  "Fuel Price — Toronto": "warn",
   "Active Water Outages": "ok",
   "Active Watermain Breaks": "warn",
   "Boil Water Advisories": "ok",
@@ -179,6 +179,17 @@
    "to": "ok",
    "reading": "3 AQHI (1-10+)",
    "why": ""
+  },
+  {
+   "at": "2027-01-01T14:27:46+00:00",
+   "indicator": "Fuel Price — Toronto",
+   "name": "Gas at the pump",
+   "slug": "gas-at-the-pump",
+   "sector": "energy",
+   "from": "ok",
+   "to": "warn",
+   "reading": "153.9 ¢/L",
+   "why": "Fuel price elevated — above 150¢/L"
   }
  ],
  "follow": [
