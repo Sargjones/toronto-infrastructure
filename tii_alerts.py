@@ -23,20 +23,21 @@ SECTORS = {"energy": "Energy", "water": "Water", "health": "Health", "food": "Fo
 LEVEL = {"alert": "Red", "warn": "Watch", "ok": "Normal"}
 # These move between Normal and Watch most days, so only red is sent for them.
 RED_ONLY = {"TTC Subway Service Status", "Pearson Weather Impact", "Air Quality (AQHI)",
-            "Active Water Outages", "Active Watermain Breaks", "Gas Output (MW)"}
+            "Active Water Outages", "Active Watermain Breaks"}
 # These have no red or watch level, so there is nothing to follow. Take one out when it gets a threshold.
 NO_LEVELS = {"Total Generation (MW)", "Nuclear Output (MW)", "Hydro Output (MW)", "Wind Output (MW)",
              "Solar Output (MW)", "Biofuel Output (MW)", "Ontario Demand (MW)", "Active Outbreaks in Care Settings",
              "Shelter System Capacity", "Bank of Canada Policy Rate", "TRREB Average Selling Price",
              "TPS Sworn Officers", "TPS Civilian Staff", "TPS Uniform Fill Rate",
              "TPS Community Safety Command Share", "TPS Specialized Operations Command Share"}
-WATCH_ONLY = {"Mpox Cases"}
+WATCH_ONLY = {"Mpox Cases", "Gas Output (MW)"}
 # The same plain names the board uses.
 NAMES = {
     "Total Generation (MW)": "Power generated",
     "Nuclear Output (MW)": "Nuclear",
     "Hydro Output (MW)": "Hydro",
     "Gas Output (MW)": "Natural gas",
+    "Grid Operator Notices": "Grid emergency notices",
     "Wind Output (MW)": "Wind",
     "Solar Output (MW)": "Solar",
     "Biofuel Output (MW)": "Biofuel",

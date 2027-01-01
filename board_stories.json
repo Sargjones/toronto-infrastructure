@@ -1,0 +1,269 @@
+{
+  "how_to_use": "Short background stories kept by hand. Each sits at the bottom of its sector. Update the text and the checked date together. Nothing here sets an alert. Use published sources only.",
+  "stories": [
+    {
+      "sector": "energy",
+      "kind": "timeline",
+      "checked": "2026-12-31",
+      "recheck": "Quarterly, and after each OPG or Bruce Power results release. OPG expects a new date and cost for the first small reactor by mid-2027. Waste: after the February 2027 hearing on the Western Waste Management Facility.",
+      "title": "Ontario is rebuilding its nuclear plants",
+      "say": "All four Pickering B reactors went offline at the end of September 2026. They can make about 2,100 MW. Ontario’s nuclear output at midnight fell from about 9,000 MW in late September to about 7,500 MW in early October, and gas plants now cover more of the gap.",
+      "from": 2016,
+      "to": 2066,
+      "ticks": [
+        2016,
+        2026,
+        2036,
+        2046,
+        2056,
+        2066
+      ],
+      "now": 2027,
+      "rows": [
+        {
+          "name": "Darlington",
+          "mw": "3,500 MW",
+          "bars": [
+            [
+              "re",
+              2016.8,
+              2026.1
+            ],
+            [
+              "on",
+              2026.1,
+              2055
+            ]
+          ],
+          "about": "All four reactors are rebuilt. The last was finished in February 2026. Expected to run until at least 2055."
+        },
+        {
+          "name": "Bruce",
+          "mw": "6,550 MW",
+          "bars": [
+            [
+              "re",
+              2020,
+              2033
+            ],
+            [
+              "on",
+              2033,
+              2064
+            ]
+          ],
+          "about": "Rebuilt a reactor or two at a time while the rest keep running. Units 4 and 5 are out now. Unit 7 goes out in 2028 and Unit 8 in 2030. The work ends in 2033 and the plant is expected to run until 2064."
+        },
+        {
+          "name": "Pickering B",
+          "mw": "2,100 MW",
+          "bars": [
+            [
+              "re",
+              2026.75,
+              2035
+            ],
+            [
+              "on",
+              2035,
+              2065
+            ]
+          ],
+          "about": "Offline now. Rebuilding starts in January 2027 at a cost of $26.8 billion, with power back by the mid-2030s and at least 30 more years after that. The federal regulator approved it in December 2026."
+        },
+        {
+          "name": "New small reactors",
+          "mw": "1,200 MW",
+          "bars": [
+            [
+              "re",
+              2025.3,
+              2031
+            ]
+          ],
+          "open": true,
+          "about": "Four reactors of 300 MW each, beside Darlington. The first was due in October 2030. In November 2026 the owner said it will miss that date and its $7.7 billion cost. New figures are expected by mid-2027."
+        }
+      ],
+      "note": "Two large new plants are proposed but not approved: Bruce C, up to 4,800 MW, and Wesleyville in Port Hope, up to 10,000 MW. Pickering’s four older reactors are shut for good.",
+      "sources": [
+        [
+          "OPG, Pickering",
+          "https://www.opg.com/projects-services/projects/nuclear/pickering-refurbishment/"
+        ],
+        [
+          "OPG submission to the regulator",
+          "https://api.cnsc-ccsn.gc.ca/dms/digital-medias/CMD26-H7-1-OPG-SUB.pdf/object"
+        ],
+        [
+          "Pickering approval, Durham Radio News",
+          "https://www.durhamradionews.com/archives/221362"
+        ],
+        [
+          "Province of Ontario, Darlington",
+          "https://news.ontario.ca/en/release/1006993/ontario-delivers-darlington-refurbishment-project-ahead-of-schedule-and-under-budget"
+        ],
+        [
+          "Bruce Power",
+          "https://www.brucepower.com/2025/09/02/bruce-powers-unit-4-major-component-replacement-hits-key-project-milestone-transitions-to-removal-and-replacement-series/"
+        ],
+        [
+          "Federal regulator, rebuild dates",
+          "https://www.cnsc-ccsn.gc.ca/eng/reactors/regulatory-hold-points/refurbishments/"
+        ],
+        [
+          "Bruce Units 5, 7 and 8",
+          "https://www.benjaminr.ca/post/bruce-power-mcr-unit-3-early-schedule-lessons/index.html"
+        ],
+        [
+          "Small reactor delay, World Nuclear News",
+          "https://www.world-nuclear-news.org/articles/opg-to-revise-timeline-and-cost-of-first-smr-unit"
+        ],
+        [
+          "Bruce C, American Nuclear Society",
+          "https://www.ans.org/news/2026-05-11/article-8018/bruce-power-ontario-reach-300m-predevelopment-agreement-on-bruce-c/"
+        ],
+        [
+          "Wesleyville, federal assessment",
+          "https://iaac-aeic.gc.ca/050/evaluations/proj/89802?culture=en-CA"
+        ],
+        [
+          "OPG on Bruce waste storage",
+          "https://api.cnsc-ccsn.gc.ca/dms/digital-medias/CMD27-H1-1-OPG-SUB.pdf/object"
+        ],
+        [
+          "Permanent storage dates, Nuclear Waste Management Organization",
+          "https://www.nwmo.ca/en/regulatory-process"
+        ],
+        [
+          "Opening date, Sudbury.com",
+          "https://www.sudbury.com/around-the-north/selection-process-for-2nd-underground-nuclear-waste-site-to-start-in-2028-13035880"
+        ],
+        [
+          "French reactors, NucNet",
+          "https://www.nucnet.org/news/reactors-shut-down-as-france-s-nuclear-output-hit-by-european-heatwave-6-5-2026"
+        ],
+        [
+          "Lake water at Pickering, Ouranos",
+          "https://www.ouranos.ca/sites/default/files/2022-07/proj-201419-energie-braun-casestudy07.pdf"
+        ],
+        [
+          "New Pickering intake, ReNew Canada",
+          "https://www.renewcanada.net/after-darlington-focus-shifts-to-pickering-nuclears-refurbishment/"
+        ]
+      ],
+      "items": [
+        [
+          "Where Bruce keeps its waste",
+          "Used fuel cools in water at the plant for about ten years. It then goes into steel and concrete containers, kept above ground in buildings beside the plant. Six buildings have room for about 3,000 containers, and more than 2,300 have been processed so far. Two more buildings are approved and due by the end of 2029. Some other radioactive waste, not fuel, is stored there in containers set into the ground."
+        ],
+        [
+          "Space for more is not settled",
+          "The owner, OPG, says more storage is essential to keep the stations running. In 2026 it withdrew a request for two further fuel buildings to allow more time for talks. The federal hearing on the site’s licence is set for February 2027."
+        ],
+        [
+          "A permanent place is years away",
+          "Canada’s plan is to bury used fuel deep in rock near Ignace, in northwestern Ontario. The project is in its federal review. Construction is estimated to begin in 2033, and it could open by 2043."
+        ],
+        [
+          "Warm water can cut power",
+          "In summer 2026 France shut down or slowed several reactors in the heat. Rules there limit how warm the plants can make the rivers. Ontario’s plants use the Great Lakes, which are much larger, but are not immune. Pickering draws water from near the surface, and warm spells have brought algae that can clog its intake. The rebuild adds an intake reaching about 1,500 metres out, to deeper and colder water."
+        ]
+      ]
+    },
+    {
+      "sector": "public_safety",
+      "kind": "bars",
+      "checked": "2026-12-31",
+      "recheck": "Weekly while the Ottawa case and its reviews are in the news. The injury figures are updated once a year, in the fall.",
+      "title": "Violence and false threats at hospitals",
+      "say": "Claims for time off work after violence, Ontario health care and social assistance. They rose 64% in four years.",
+      "bars": [
+        [
+          "2021",
+          1196
+        ],
+        [
+          "2022",
+          1301
+        ],
+        [
+          "2023",
+          1563
+        ],
+        [
+          "2024",
+          1654
+        ],
+        [
+          "2025",
+          1963
+        ]
+      ],
+      "items": [
+        [
+          "A nurse was killed at work",
+          "Neeraj Datta, 42, a registered nurse, was fatally stabbed on December 29, 2026, at the Royal Ottawa Mental Health Centre. A patient is charged with second-degree murder. The charge has not been tested in court. Ottawa’s police chief said of such violence, “it isn’t part of their job.” Her union says it had asked for more protection, including metal detecting wands. The hospital has started a review."
+        ],
+        [
+          "How common violence is",
+          "Hospitals made 664 of the 1,963 claims in 2025. Claims only count violence that led to lost time. In a 2026 union survey of 4,703 nurses across Canada, 95% reported violence or harassment in the past year."
+        ],
+        [
+          "A threat closed a Toronto hospital",
+          "Michael Garron Hospital went into a hold-and-secure on the afternoon of December 28, 2026, and closed to new patients. The police explosives unit searched. The threat was unfounded, no one was hurt, and it reopened that evening. Winnipeg’s largest hospital had an unfounded threat the same afternoon. Police there said the call came from outside Canada."
+        ],
+        [
+          "Schools get them too",
+          "Eleven Toronto high schools were threatened on March 23, 2026, and 16 Toronto schools on May 5. Police found no credible threat either time."
+        ],
+        [
+          "What a false threat costs",
+          "Officers and specialist teams are tied up for hours, and a hospital may turn people away. In Winnipeg, police secured the site for about two and a half hours. No cost, and no count of cancelled surgeries or appointments, has been published for the Toronto threat."
+        ],
+        [
+          "What no one seems to count",
+          "We found no public tally of threats against hospitals or schools in Canada, so we cannot say whether they are rising."
+        ]
+      ],
+      "sources": [
+        [
+          "Ontario, injuries in health care",
+          "https://www.ontario.ca/page/health-care-sector-trends"
+        ],
+        [
+          "Ottawa charge, The Canadian Press",
+          "https://panow.com/2026/12/30/groups-demand-action-on-workplace-violence-after-nurse-killed-at-ottawa-hospital/"
+        ],
+        [
+          "Union statement, CBC",
+          "https://cbc.ca/news/canada/ottawa/royal-ottawa-medical-health-centre-deaths-nurses-9.7477259"
+        ],
+        [
+          "Hospital response, CP24",
+          "https://www.cp24.com/news/canada/2026/12/30/nurses-killing-at-ottawa-hospital-renews-demands-to-address-workplace-violence/"
+        ],
+        [
+          "Nurses survey, Ontario Nurses’ Association",
+          "https://onamag.org/fuel/code-blue/nurses-report-2026/"
+        ],
+        [
+          "Michael Garron, CBC",
+          "https://ca.news.yahoo.com/michael-garron-hospital-reopens-police-231835011.html"
+        ],
+        [
+          "Winnipeg, CTV News",
+          "https://www.ctvnews.ca/winnipeg/article/hold-and-secure-at-hsc-prompted-by-out-of-country-phone-threat-winnipeg-police/"
+        ],
+        [
+          "Schools in March, CBC",
+          "https://www.cbc.ca/news/canada/toronto/tdsb-high-school-threats-9.7138844"
+        ],
+        [
+          "Schools in May, CP24",
+          "https://www.cp24.com/local/toronto/2026/05/05/multiple-toronto-schools-have-received-bomb-threats-police-say/"
+        ]
+      ]
+    }
+  ]
+}

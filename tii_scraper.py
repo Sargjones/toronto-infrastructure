@@ -93,11 +93,14 @@ THRESHOLDS = [
         "Elevated — above $95/bbl (geopolitical floor, Iran conflict)",
         "Crisis level — above $115/bbl (sustained supply disruption risk)"),
     ("Gas Output (MW)",
-        # Judged on the day's highest hour (see "judge_on"). Ontario has about 10,500 MW of gas plants,
-        # so these are roughly 70% and 85%. The old limits, 3,000 and 5,000 MW, were passed on ordinary days.
-        lambda v: v > 7500, lambda v: v > 9000,
-        "Gas plants ran above 7,500 MW, about 70% of what they can make",
-        "Gas plants ran above 9,000 MW, about 85% of what they can make"),
+        # Judged on the day's highest hour (see "judge_on"). Ontario has about 10,500 MW of gas plants.
+        # Watch only: busy gas plants are not an emergency. Red comes from "Grid Operator Notices".
+        lambda v: v > 7500, lambda v: False,
+        "Gas plants ran above 7,500 MW, about 70% of what they can make", ""),
+    ("Grid Operator Notices",       # 0 none, 1 early warning or just ended, 2 emergency in force
+        lambda v: v >= 1, lambda v: v >= 2,
+        "The grid operator has warned of tight supply or risky conditions, or has just ended an emergency",
+        "The grid operator has declared an emergency"),
     ("Peak Demand Index",
         lambda v: v > 85,   lambda v: v > 95,
         "Demand elevated — above 85% of 2026 peak",
@@ -432,8 +435,8 @@ def fetch_ieso_generation_mix():
                    f"IESO dispatch / pump price (Tier 3).")]
     GAS_NOTE = (
         "Tier 3 — Local real-time delivery. Gas peakers are marginal-cost units dispatched "
-        "when baseload (nuclear/hydro) is insufficient. Watch above 7,500 MW and alert above "
-        "9,000 MW in the day's highest hour. Elevated gas dispatch correlates with "
+        "when baseload (nuclear/hydro) is insufficient. Watch above 7,500 MW "
+        "in the day's highest hour. Elevated gas dispatch correlates with "
         "higher wholesale electricity prices and increased exposure to Tier 1/2 commodity risk."
     )
     for key, (name, unit) in {
@@ -453,6 +456,106 @@ def fetch_ieso_generation_mix():
             item["notes"] += f" Highest hour: {gas_hours[top]:,.0f} MW, hour ending {top:02d}:00 EST."
         results.append(item)
     return results
+
+
+IESO_NOTICES = "https://www.ieso.ca/Sector-Participants/RSS-Feeds/-/media/Files/IESO/Rss/Archive"
+IESO_NOTICES_PAGE = "https://www.ieso.ca/sector-participants/rss-feeds/advisory-notices-archive"
+
+
+def _notice_kind(title, comment):
+    """Sort one IESO notice: 'over', 2 emergency, 1 early warning, 0 not about an emergency."""
+    t, both = title.lower(), f"{title} {comment}".lower()
+    if re.search(r"\b(test|drill|exercise)\b", t):
+        return 0
+    if "no longer in" in both and "emergency" in both:
+        return "over"
+    level = re.search(r"energy emergency(?: alert)?(?:,)?(?: level)?[ -]*(\d)", both)
+    if level:                       # Level 1's own text says "potential for ... an emergency operating state"
+        return 2 if int(level.group(1)) >= 2 else 1
+    if re.search(r"emergency operating state|load shed|rotat\w+ (?:outage|blackout)|public appeal", t):
+        return 2
+    if "emergency" in t or "conservative oper" in t:
+        return 1
+    return 0
+
+
+def fetch_ieso_notices(now=None):
+    """
+    Emergency notices from Ontario's grid operator (added 2026-12-31).
+
+    The 90-day archive feed is read, not the "Critical" feed, because that one is empty once a
+    notice ends. The board checks every six hours and the emergency of November 2, 2026 lasted
+    about two, so an emergency that ended in the past 24 hours still shows, as Watch.
+    IESO times are Eastern Standard Time all year.
+    """
+    NAME, SOURCE = "Grid Operator Notices", "IESO Advisory Notices"
+    now = now or datetime.utcnow() - timedelta(hours=5)
+
+    def when(text):
+        m = re.search(r"(\d{1,2} \w{3} \d{4} \d{1,2}:\d{2})", text or "")
+        return datetime.strptime(m.group(1), "%d %b %Y %H:%M") if m else None
+
+    def say(t):                     # Toronto clock time
+        from zoneinfo import ZoneInfo
+        from datetime import timezone
+        t = t.replace(tzinfo=timezone(timedelta(hours=-5))).astimezone(ZoneInfo("America/Toronto"))
+        return f"{t:%b} {t.day}, {t.hour % 12 or 12}:{t:%M} {'a.m.' if t.hour < 12 else 'p.m.'}"
+
+    try:
+        r = SESSION.get(IESO_NOTICES, timeout=TIMEOUT, headers={"Accept": "application/rss+xml, application/xml, */*"})
+        r.raise_for_status()
+        root = ET.fromstring(r.content)
+        newest = {}
+        for it in root.iter("item"):
+            f = {c.tag.split("}")[-1]: (c.text or "").strip() for c in it}
+            key = f.get("message_id") or f.get("record_id")
+            ver = int(f.get("version_id") or 0)
+            if key and (key not in newest or ver > newest[key][0]):
+                newest[key] = (ver, f)      # a later version replaces the earlier one
+        if not newest:
+            return [_err(NAME, SOURCE, IESO_NOTICES_PAGE, "The feed had no notices at all, so it cannot be trusted")]
+        rows, overs, latest = [], [], None
+        for _, f in newest.values():
+            issued, start, end = (when(f.get(k)) for k in ("issue_date", "start_date", "end_date"))
+            latest = max(filter(None, [latest, issued, when(f.get("update_date"))]), default=None)
+            kind = _notice_kind(f.get("title", ""), f.get("comment") or f.get("description") or "")
+            if kind == "over" and start:
+                overs.append(start)
+            elif kind and (start or issued):
+                start = start or issued
+                rows.append([kind, f.get("title", ""), start, end or start + timedelta(hours=24)])
+        if latest is None or now - latest > timedelta(days=21):
+            return [_err(NAME, SOURCE, IESO_NOTICES_PAGE, f"Newest notice is too old to trust: {latest}")]
+    except (requests.RequestException, ET.ParseError, ValueError) as e:
+        return [_err(NAME, SOURCE, IESO_NOTICES_PAGE, str(e))]
+
+    for row in rows:                        # "no longer in an Emergency Operating State" ends it early
+        if row[0] == 2:
+            row[3] = min([row[3]] + [o for o in overs if o >= row[2]])
+    rows.sort(key=lambda x: x[2])
+    live = [x for x in rows if x[2] <= now < x[3]]
+    red = [x for x in live if x[0] == 2]
+    ended = [x for x in rows if x[0] == 2 and timedelta(0) <= now - x[3] <= timedelta(hours=24)]
+    early = [x for x in live if x[0] == 1] + [x for x in rows if now < x[2] <= now + timedelta(hours=36)]
+    past = [x for x in rows if x[0] == 2 and x[3] <= now]
+    if red:
+        value, text = 2, f"{red[-1][1]}, since {say(red[-1][2])}"
+    elif early:
+        value, text = 1, f"{early[-1][1]}, {say(early[-1][2])} to {say(early[-1][3])}"
+    elif ended:
+        value, text = 1, f"{ended[-1][1]} ended {say(ended[-1][3])}"
+    else:
+        value = 0
+        text = (f"The last emergency was {past[-1][2]:%b} {past[-1][2].day}, for about "
+                f"{max(1, round((past[-1][3] - past[-1][2]).total_seconds() / 3600))} hours" if past
+                else "No emergency in the past 90 days")
+        text = text.replace("about 1 hours", "about an hour")
+    out = _ok(NAME, value, "", SOURCE, IESO_NOTICES_PAGE, now.date(),
+              f"{len(newest)} notices read from the operator's 90-day feed. Newest issued or updated "
+              f"{latest:%Y-%m-%d %H:%M} EST. Scale: 0=None in force, 1=Early warning, or an emergency that ended "
+              "in the past 24 hours, 2=Emergency in force.")
+    out["display"] = text
+    return [out]
 
 
 def fetch_ieso_ontario_demand():
@@ -3145,7 +3248,7 @@ def fetch_tps_staffing_by_command():
 # ══════════════════════════════════════════════════════════════════════════════
 
 SECTOR_SCRAPERS = {
-    "energy":      [fetch_ieso_generation_mix, fetch_ieso_ontario_demand,
+    "energy":      [fetch_ieso_notices, fetch_ieso_generation_mix, fetch_ieso_ontario_demand,
                     fetch_tcpl_mainline, fetch_brent_crude,
                     fetch_enbridge_operational_status, fetch_dawn_storage_level,
                     fetch_toronto_fuel_price],
@@ -3283,7 +3386,8 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
 
     # A new alert has to be seen twice before it shows as one
     second = {"Air Quality (AQHI)": fetch_toronto_aqhi, "TTC Subway Service Status": fetch_ttc_service_status,
-              "Pearson Weather Impact": fetch_pearson_notams, "Boil Water Advisories": fetch_toronto_boil_advisories}
+              "Pearson Weather Impact": fetch_pearson_notams, "Boil Water Advisories": fetch_toronto_boil_advisories,
+              "Grid Operator Notices": fetch_ieso_notices}
     def read_again(name):
         time.sleep(60)
         try:

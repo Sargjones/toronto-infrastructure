@@ -136,7 +136,7 @@ def flag_stuck(results, folder=".", today=None):
 # These can change within hours, so waiting for the next run would miss them. They are
 # read a second time in the same run instead.
 FAST = ("Air Quality (AQHI)", "TTC Subway Service Status", "Pearson Weather Impact",
-        "Boil Water Advisories")
+        "Boil Water Advisories", "Grid Operator Notices")
 # Read from wording on a web page, where the same misreading would simply happen twice.
 # A person is asked to look at the page as well.
 READ_FROM_TEXT = ("Enbridge Dawn System Status", "Boil Water Advisories")
