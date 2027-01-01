@@ -1,5 +1,5 @@
 {
-  "checked_at": "2027-01-01T01:48:20.874157Z",
+  "checked_at": "2027-01-01T02:22:03.274670Z",
   "stuck": [],
   "recheck_due": [],
   "failed": [
@@ -9,7 +9,40 @@
       "url": "https://reports-public.ieso.ca/public/GenOutputbyFuelHourly/PUB_GenOutputbyFuelHourly_2027.xml"
     }
   ],
-  "held": [],
+  "held": [
+    {
+      "indicator": "TCPL Parkway Receipts (GTA supply)",
+      "from": "2027-01-01T01:48:19"
+    },
+    {
+      "indicator": "TCPL Northern Ontario Line",
+      "from": "2027-01-01T01:48:19"
+    },
+    {
+      "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
+      "from": "2027-01-01T01:48:19"
+    },
+    {
+      "indicator": "Wastewater Signal — Influenza A",
+      "from": "2027-01-01T01:48:19"
+    },
+    {
+      "indicator": "Wastewater Signal — Influenza B",
+      "from": "2027-01-01T01:48:19"
+    },
+    {
+      "indicator": "Wastewater Signal — RSV",
+      "from": "2027-01-01T01:48:19"
+    },
+    {
+      "indicator": "Air Quality (AQHI)",
+      "from": "2027-01-01T01:48:19"
+    },
+    {
+      "indicator": "Monthly Bankruptcy Filings",
+      "from": "2027-01-01T01:48:19"
+    }
+  ],
   "red": [
     {
       "indicator": "Wastewater Signal — COVID-19 (SARS-CoV-2)",
