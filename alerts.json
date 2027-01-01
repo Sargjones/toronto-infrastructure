@@ -3,7 +3,7 @@
   "Total Generation (MW)": "ok",
   "Nuclear Output (MW)": "ok",
   "Hydro Output (MW)": "ok",
-  "Gas Output (MW)": "alert",
+  "Gas Output (MW)": "ok",
   "Wind Output (MW)": "ok",
   "Solar Output (MW)": "ok",
   "Biofuel Output (MW)": "ok",
@@ -124,6 +124,17 @@
    "to": "alert",
    "reading": "5,116.0 MW",
    "why": "Gas peakers at crisis level — grid under significant stress"
+  },
+  {
+   "at": "2027-01-01T02:24:55+00:00",
+   "indicator": "Gas Output (MW)",
+   "name": "Natural gas",
+   "slug": "natural-gas",
+   "sector": "energy",
+   "from": "alert",
+   "to": "ok",
+   "reading": "5,338 MW in the hour ending 18:00",
+   "why": ""
   }
  ],
  "follow": [
@@ -133,6 +144,13 @@
    "indicator": "Grid Operator Notices",
    "sector": "energy",
    "tells": "both"
+  },
+  {
+   "slug": "natural-gas",
+   "name": "Natural gas",
+   "indicator": "Gas Output (MW)",
+   "sector": "energy",
+   "tells": "watch"
   },
   {
    "slug": "share-of-peak-demand",
