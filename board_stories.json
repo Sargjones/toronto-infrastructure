@@ -198,7 +198,7 @@
         ],
         [
           "Gas has not jumped since Pickering shut down",
-          "At midnight, gas averaged about 5,400 MW in August, 4,500 MW in September, and 4,300 MW from October to December. It was about 1,800 MW in May. We only record midnight, so the daytime change could be different."
+          "At midnight, gas averaged about 5,400 MW in August, 4,500 MW in September, and 4,300 MW from October to December. It was about 1,800 MW in May. Midnight is only one hour of the day. Every hour is in the day by day story."
         ],
         [
           "Why gas has grown",
@@ -320,6 +320,43 @@
         [
           "Daily and hourly output, IESO",
           "https://reports-public.ieso.ca/public/"
+        ]
+      ],
+      "more": [
+        "day-by-day"
+      ]
+    },
+    {
+      "id": "day-by-day",
+      "sector": "energy",
+      "kind": "days",
+      "reading": "Ontario Demand (MW)",
+      "checked": "2026-12-31",
+      "recheck": "The figures update themselves. Notes on single days are added by hand under 'notes', as YYYY-MM-DD. Say what is known and what is a guess.",
+      "kicker": "Energy tool",
+      "title": "Ontario’s power, day by day",
+      "short": "See every hour of the past year. Pick a day, compare it with a usual one, and see what might explain the difference: a holiday, the weather, or the sun.",
+      "say": "Power use has a rhythm: low before dawn, up in the morning, highest around supper. When a day breaks the pattern, something happened. Pick a day to see how it compared.",
+      "notes": {
+        "2026-12-24": "It was 14.5 °C around 3 a.m., then fell below freezing by night, with gusts of 71 km/h. The warm night helps explain the low use before dawn. The falling temperature may be why use kept climbing past 9 a.m. Many people were also off work. We cannot separate the two.",
+        "2026-12-28": "Boxing Day fell on a Saturday, so many workplaces, the banks and the stock market were closed this Monday. Stores were open. The 9 a.m. high was about 4% below Tuesday’s and 6% below Wednesday’s."
+      },
+      "sources": [
+        [
+          "Hourly demand and output by fuel, IESO",
+          "https://reports-public.ieso.ca/public/"
+        ],
+        [
+          "Hourly temperature, Environment and Climate Change Canada",
+          "https://open.canada.ca/data/en/dataset/df2e6e1a-6057-4c4d-a509-94aa57705a8c"
+        ],
+        [
+          "Weather on December 24, Toronto Weather Stats",
+          "https://toronto.weatherstats.ca/periods/daily.html"
+        ],
+        [
+          "Closings on December 28",
+          "https://refdesk.ca/holidays/boxing-day"
         ]
       ]
     },

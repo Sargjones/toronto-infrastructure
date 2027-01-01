@@ -40,6 +40,7 @@ from bs4 import BeautifulSoup
 import time
 import tii_alerts
 import tii_checks
+import tii_hourly
 
 # Suppress XMLParsedAsHTMLWarning if BeautifulSoup is used on XML
 try:
@@ -3465,6 +3466,10 @@ def run_all_scrapers(sector_filter=None, dry_run=False, skip_connectivity_check=
             print(f"  Output written to: {path}{gen_note}")
         tii_checks.write_history(get=SESSION.get)
         tii_checks.write_health(results, problems, look=look + lost, held=held)
+        try:
+            tii_hourly.update(SESSION.get)
+        except Exception as e:       # the day-by-day page must never stop the board itself
+            print(f"  Hourly file not updated: {e}")
         try:
             tii_alerts.update(results)
         except Exception as e:       # following must never stop the board itself
