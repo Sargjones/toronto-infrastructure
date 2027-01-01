@@ -203,8 +203,11 @@ def hold_last(results, folder=".", now=None):
             out.append(r)
             continue
         # One failed request stands for all of the wastewater readings
+        # and one failed file stands for every source of power
         names = ([n for n in good if n.startswith("Wastewater Signal")]
-                 if name == "Wastewater Virus Signal" else [name])
+                 if name == "Wastewater Virus Signal" else
+                 [n for n in good if n.endswith(" Output (MW)") or n == "Total Generation (MW)"]
+                 if name == "IESO Generation Mix" else [name])
         back = [x for x in map(usable, names) if x]
         if back:
             out += back

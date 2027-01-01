@@ -1,5 +1,5 @@
 {
-  "how_to_use": "Short background stories kept by hand. Each sits at the bottom of its sector. Update the text and the checked date together. Nothing here sets an alert. Use published sources only.",
+  "how_to_use": "Stories kept by hand. Each shows as a card at the bottom of its sector and opens in a window at its own address, #story- and its id. 'reading' also links it from that reading's details. Update the text and the checked date together. Nothing here sets an alert. Use published sources only.",
   "stories": [
     {
       "sector": "energy",
@@ -7,7 +7,7 @@
       "checked": "2026-12-31",
       "recheck": "Quarterly, and after each OPG or Bruce Power results release. OPG expects a new date and cost for the first small reactor by mid-2027. Waste: after the February 2027 hearing on the Western Waste Management Facility.",
       "title": "Ontario is rebuilding its nuclear plants",
-      "say": "All four Pickering B reactors went offline at the end of September 2026. They can make about 2,100 MW. Ontario’s nuclear output at midnight fell from about 9,000 MW in late September to about 7,500 MW in early October, and gas plants now cover more of the gap.",
+      "say": "All four Pickering B reactors went offline at the end of September 2026. They can make about 2,100 MW. Ontario’s nuclear output at midnight fell from about 9,000 MW in late September to about 7,500 MW in early October. The grid operator expects to use more gas until they return.",
       "from": 2016,
       "to": 2066,
       "ticks": [
@@ -69,7 +69,7 @@
               2065
             ]
           ],
-          "about": "Offline now. Rebuilding starts in January 2027 at a cost of $26.8 billion, with power back by the mid-2030s and at least 30 more years after that. The federal regulator approved it in December 2026."
+          "about": "Pickering’s four newer reactors. Offline now. Rebuilding starts in January 2027 at a cost of $26.8 billion, with power back by the mid-2030s and at least 30 more years after that. The federal regulator approved it in December 2026."
         },
         {
           "name": "New small reactors",
@@ -85,11 +85,15 @@
           "about": "Four reactors of 300 MW each, beside Darlington. The first was due in October 2030. In November 2026 the owner said it will miss that date and its $7.7 billion cost. New figures are expected by mid-2027."
         }
       ],
-      "note": "Two large new plants are proposed but not approved: Bruce C, up to 4,800 MW, and Wesleyville in Port Hope, up to 10,000 MW. Pickering’s four older reactors are shut for good.",
+      "note": "Pickering’s four older reactors, called Pickering A, are shut for good. Two large new plants are proposed but not approved: Bruce C, up to 4,800 MW, and Wesleyville in Port Hope, up to 10,000 MW.",
       "sources": [
         [
           "OPG, Pickering",
           "https://www.opg.com/projects-services/projects/nuclear/pickering-refurbishment/"
+        ],
+        [
+          "Gas forecast to 2035, from the operator’s 2026 outlook, Climate Decode",
+          "https://climate-decode.com/insights/canadian-carbon-pricing-series/ontario-eps-electricity"
         ],
         [
           "OPG submission to the regulator",
@@ -169,6 +173,260 @@
           "Warm water can cut power",
           "In summer 2026 France shut down or slowed several reactors in the heat. Rules there limit how warm the plants can make the rivers. Ontario’s plants use the Great Lakes, which are much larger, but are not immune. Pickering draws water from near the surface, and warm spells have brought algae that can clog its intake. The rebuild adds an intake reaching about 1,500 metres out, to deeper and colder water."
         ]
+      ],
+      "id": "nuclear",
+      "reading": "Nuclear Output (MW)",
+      "kicker": "Energy story",
+      "short": "Pickering B went offline in September. When each plant is rebuilt and how long it should last, the new small reactors, where the waste goes, and what warm water does.",
+      "chart": "Timeline: when each plant is rebuilt, and how long it should run"
+    },
+    {
+      "id": "gas",
+      "sector": "energy",
+      "kind": "gas",
+      "reading": "Gas Output (MW)",
+      "checked": "2026-12-31",
+      "recheck": "Quarterly. Yearly share each June (Ontario Energy Board). Operator's Annual Planning Outlook each spring. Portlands: City Council, the contract (2034) and the licence (2046). Lennox contract ends in 2029.",
+      "kicker": "Energy story",
+      "title": "Natural gas, the power that follows demand",
+      "short": "Gas made 4% of Ontario’s power in 2017 and about 19% in 2025. When it runs, where the gas comes from, and what is planned for Toronto’s own plant.",
+      "say": "Nuclear plants run steadily. Gas plants can be turned up and down, so they follow what people use. They made about 19% of Ontario’s power in 2025, up from about 4% in 2017.",
+      "items": [
+        [
+          "Two rises and one peak",
+          "On a normal workday Ontario uses the least power around 3 to 4 a.m. Use climbs to a first high around 9 a.m., eases in the early afternoon, and peaks around 5 p.m., when people get home and businesses are still open. In the last week of 2026, with many people off, the first high came at noon on four of the seven days."
+        ],
+        [
+          "Gas has not jumped since Pickering shut down",
+          "At midnight, gas averaged about 5,400 MW in August, 4,500 MW in September, and 4,300 MW from October to December. It was about 1,800 MW in May. We only record midnight, so the daytime change could be different."
+        ],
+        [
+          "Why gas has grown",
+          "Reactors have been out for rebuilding while people use more power. Gas plants on the main grid made 9.7 terawatt hours in 2020 and 31.4 in 2025, more than three times as much."
+        ],
+        [
+          "What is expected next",
+          "The operator’s 2026 outlook has gas rising to a peak of about 44 terawatt hours in 2031, while Pickering B is out. It then falls to about 22 in 2035, as reactors return and other sources are added."
+        ],
+        [
+          "Toronto’s own gas plant",
+          "The Portlands Energy Centre sits on the eastern waterfront and is described as the city’s largest source of greenhouse gases. City Council voted to phase it out by 2035. In March 2026 the Ontario Energy Board renewed its licence to 2046 and called that in the public interest. Its contract to sell power ends in 2034."
+        ],
+        [
+          "Where the gas comes from",
+          "Almost all of it comes from outside Ontario. It used to come mostly from Western Canada. Since 2009 Ontario has brought in more gas from the United States than it sends there. A large supply is stored underground at Dawn, near Sarnia, for the winter."
+        ],
+        [
+          "When the contracts end",
+          "Lennox, the largest, has a contract to 2029. Portlands has one to 2034. An extra 430 MW at Napanee is due in 2028. We have not found end dates for the other large plants."
+        ],
+        [
+          "What could take over some of the work",
+          "Batteries can fill when power is plentiful and empty at the evening peak. The operator expects Ontario to have more than 3,500 MW of them by 2030. They store power but do not make it."
+        ]
+      ],
+      "plants": [
+        [
+          "Lennox",
+          2160,
+          "Near Kingston, gas or oil"
+        ],
+        [
+          "Greenfield",
+          1153,
+          "South of Sarnia"
+        ],
+        [
+          "Napanee",
+          985,
+          "Near Kingston"
+        ],
+        [
+          "Goreway",
+          942,
+          "Brampton"
+        ],
+        [
+          "Halton Hills",
+          705,
+          "Halton Hills"
+        ],
+        [
+          "St. Clair",
+          678,
+          "South of Sarnia"
+        ],
+        [
+          "Portlands",
+          640,
+          "Toronto"
+        ],
+        [
+          "Brighton Beach",
+          580,
+          "Windsor"
+        ],
+        [
+          "York",
+          438,
+          "King Township"
+        ]
+      ],
+      "sources": [
+        [
+          "Plant sizes, IESO",
+          "https://ieso.ca/Power-Data/Supply-Overview/Transmission-Connected-Resources?platform=hootsuite"
+        ],
+        [
+          "Lennox contract, IESO",
+          "https://www.ieso.ca/Sector-Participants/Resource-Acquisition-and-Contracts/Contracts"
+        ],
+        [
+          "Share to 2024, CBC",
+          "https://www.cbc.ca/news/canada/toronto/ontario-electricity-greenhouse-gas-1.7534474"
+        ],
+        [
+          "Share in 2025, The Pointer",
+          "https://thepointer.com/article/2026-05-02/last-generation-with-a-choice-coalition-calls-on-doug-ford-to-bring-back-climate-plan"
+        ],
+        [
+          "Gas output in 2020 and 2025",
+          "https://briefing.tfie.io/p/ontario-needs-new-generation-and"
+        ],
+        [
+          "Gas forecast to 2035, from the operator’s 2026 outlook, Climate Decode",
+          "https://climate-decode.com/insights/canadian-carbon-pricing-series/ontario-eps-electricity"
+        ],
+        [
+          "Portlands licence, National Observer",
+          "https://www.nationalobserver.com/2026/03/10/news/toronto-portlands-gas-plant-license-extension"
+        ],
+        [
+          "City of Toronto report on Portlands",
+          "https://www.toronto.ca/legdocs/mmis/2026/ie/bgrd/backgroundfile-285809.pdf"
+        ],
+        [
+          "Gas supply, Canada Energy Regulator",
+          "https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/provincial-territorial-energy-profiles/provincial-territorial-energy-profiles-ontario.html"
+        ],
+        [
+          "Napanee addition, CBC",
+          "https://ca.news.yahoo.com/eastern-ontario-gas-battery-projects-185700495.html"
+        ],
+        [
+          "Batteries, IESO",
+          "https://www.ieso.ca/en/Sector-Participants/IESO-News/2026/06/June-18---Long-Term-2-Capacity-Stream-Results-Announced"
+        ],
+        [
+          "Daily and hourly output, IESO",
+          "https://reports-public.ieso.ca/public/"
+        ]
+      ]
+    },
+    {
+      "id": "lake-cooling",
+      "sector": "water",
+      "kind": "lake",
+      "checked": "2026-12-31",
+      "recheck": "Once a year, or when Enwave or Toronto Water announces another intake.",
+      "kicker": "Water and energy story",
+      "title": "The lake that cools downtown",
+      "short": "Cold water from 83 metres down in Lake Ontario cools more than 100 downtown buildings, then goes on to the taps. See where the pipes are and how it works.",
+      "say": "More than 100 downtown buildings, including City Hall, Scotiabank Arena and Toronto General Hospital, are cooled with cold from the bottom of Lake Ontario. Enwave runs the system with Toronto Water.",
+      "chart": "The lake, seen from the side",
+      "map_title": "Where the pipes are",
+      "map_note": "The distances are to scale, but the directions are approximate. We drew the pipes straight out from the plant, because the public documents we found do not give their exact routes.",
+      "map": {
+        "plant": [
+          43.6133,
+          -79.3827
+        ],
+        "plant_name": "Island water plant",
+        "street": [
+          43.6416,
+          -79.3866
+        ],
+        "street_name": "John Street",
+        "pipes": [
+          {
+            "km": 5,
+            "dir": -9,
+            "c": "#55e0ee"
+          },
+          {
+            "km": 5,
+            "dir": 0,
+            "c": "#55e0ee",
+            "label": "About 5 km out, 83 m deep",
+            "side": "bottom"
+          },
+          {
+            "km": 5,
+            "dir": 9,
+            "c": "#55e0ee"
+          },
+          {
+            "km": 3,
+            "dir": -24,
+            "c": "#ffb072",
+            "label": "Fourth pipe",
+            "side": "left"
+          }
+        ],
+        "cooled": [
+          [
+            "City Hall",
+            43.6534,
+            -79.3841,
+            "left"
+          ],
+          [
+            "Scotiabank Arena",
+            43.6435,
+            -79.3791
+          ],
+          [
+            "Toronto General",
+            43.6589,
+            -79.3877
+          ]
+        ]
+      },
+      "items": [
+        [
+          "How it works",
+          "The bottom of the lake stays at about 4 °C all year. That water is pumped to the plant on the Toronto Islands, cleaned to drinking standards, and sent under the harbour to John Street. There it passes beside a separate loop of water that runs through downtown. Only the cold crosses over. The two waters never mix."
+        ],
+        [
+          "Then it comes out of the tap",
+          "After giving up its cold, the lake water carries on into the City’s drinking water supply. The same water does two jobs."
+        ],
+        [
+          "The fourth pipe",
+          "It opened in August 2024 and added 60% more cooling, enough for about 40 more buildings. Its water goes through a new tunnel under the harbour. In the City’s plan, this extra water is not treated for drinking and goes back to the lake once it has done its cooling."
+        ],
+        [
+          "What it saves",
+          "Enwave says the system saves about 90,000 megawatt hours of electricity a year, as much as a town of 25,000 people uses. Air conditioning is heaviest on the hottest afternoons, when Ontario’s power grid is under the most strain."
+        ]
+      ],
+      "sources": [
+        [
+          "How the system works, Enwave",
+          "https://www.enwave.com/what-is-the-worlds-largest-deep-lake-water-cooling-system-like"
+        ],
+        [
+          "City of Toronto study of the fourth pipe",
+          "https://www.toronto.ca/wp-content/uploads/2020/09/86d2-2020Sept-DLWC-EAPhase12_Report-Exec-Summary-AODA.pdf"
+        ],
+        [
+          "City of Toronto display panels",
+          "https://www.toronto.ca/wp-content/uploads/2020/05/963d-ppfa-dlwc-ea-pic-panels.pdf"
+        ],
+        [
+          "Fourth pipe opening, ReNew Canada",
+          "https://www.renewcanada.net/enwave-commissions-expansion-of-torontos-deep-lake-water-cooling-system/"
+        ]
       ]
     },
     {
@@ -176,8 +434,8 @@
       "kind": "bars",
       "checked": "2026-12-31",
       "recheck": "Weekly while the Ottawa case and its reviews are in the news. The injury figures are updated once a year, in the fall.",
-      "title": "Violence and false threats at hospitals",
-      "say": "Claims for time off work after violence, Ontario health care and social assistance. They rose 64% in four years.",
+      "title": "Violence at hospitals, and false threats across the city",
+      "say": "On December 28, 2026, a false threat closed a Toronto hospital to new patients. The next day a nurse was killed at work in Ottawa.",
       "bars": [
         [
           "2021",
@@ -206,7 +464,7 @@
           "Neeraj Datta, 42, a registered nurse, was fatally stabbed on December 29, 2026, at the Royal Ottawa Mental Health Centre. A patient is charged with second-degree murder. The charge has not been tested in court. Ottawa’s police chief said of such violence, “it isn’t part of their job.” Her union says it had asked for more protection, including metal detecting wands. The hospital has started a review."
         ],
         [
-          "How common violence is",
+          "Violence on the job, by the numbers",
           "Hospitals made 664 of the 1,963 claims in 2025. Claims only count violence that led to lost time. In a 2026 union survey of 4,703 nurses across Canada, 95% reported violence or harassment in the past year."
         ],
         [
@@ -214,16 +472,20 @@
           "Michael Garron Hospital went into a hold-and-secure on the afternoon of December 28, 2026, and closed to new patients. The police explosives unit searched. The threat was unfounded, no one was hurt, and it reopened that evening. Winnipeg’s largest hospital had an unfounded threat the same afternoon. Police there said the call came from outside Canada."
         ],
         [
-          "Schools get them too",
+          "Threats against schools",
           "Eleven Toronto high schools were threatened on March 23, 2026, and 16 Toronto schools on May 5. Police found no credible threat either time."
+        ],
+        [
+          "Other places the explosives unit goes",
+          "Most of these calls are about a bag or package, not a threat. The unit was called to Scotiabank Arena on November 30, 2026, to a street near Bathurst and Vaughan in December 2025, where homes were emptied, and to Union Station in August 2023, which held up Via Rail trains. Everything was found safe. In August 2024 more than 100 Jewish institutions and some hospitals across Canada were sent the same emailed threat. Toronto police emptied and cleared buildings near Bathurst and Sheppard."
         ],
         [
           "What a false threat costs",
           "Officers and specialist teams are tied up for hours, and a hospital may turn people away. In Winnipeg, police secured the site for about two and a half hours. No cost, and no count of cancelled surgeries or appointments, has been published for the Toronto threat."
         ],
         [
-          "What no one seems to count",
-          "We found no public tally of threats against hospitals or schools in Canada, so we cannot say whether they are rising."
+          "A count that does not seem to exist",
+          "We found no public tally of threats against hospitals or schools in Canada, or of how often Toronto’s explosives unit is called out. So we cannot say whether either is rising."
         ]
       ],
       "sources": [
@@ -262,8 +524,29 @@
         [
           "Schools in May, CP24",
           "https://www.cp24.com/local/toronto/2026/05/05/multiple-toronto-schools-have-received-bomb-threats-police-say/"
+        ],
+        [
+          "Scotiabank Arena, CP24",
+          "https://www.cp24.com/local/toronto/2026/12/01/no-injuries-no-threats-after-suspicious-package-reported-outside-scotiabank-arena-toronto-police/"
+        ],
+        [
+          "Bathurst and Vaughan, CP24",
+          "https://www.cp24.com/local/toronto/2025/12/18/explosives-disposal-unit-deems-suspicious-package-found-in-torontos-west-end-safe/"
+        ],
+        [
+          "Union Station, Global News",
+          "https://globalnews.ca/news/9924512/union-station-suspicious-package-toronto-police/amp/"
+        ],
+        [
+          "Threats in August 2024, The Canadian Jewish News",
+          "https://thecjn.ca/news/bomb-threat/"
         ]
-      ]
+      ],
+      "id": "hospital-violence",
+      "kicker": "Public safety and health story",
+      "short": "A nurse was killed at work in Ottawa, and a false threat closed a Toronto hospital for an afternoon, in the same week. What is known, what it costs, and what nobody counts.",
+      "chart": "Claims for time off work after violence",
+      "chart_say": "Ontario health care and social assistance. They rose 64% in four years."
     }
   ]
 }

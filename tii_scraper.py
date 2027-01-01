@@ -289,7 +289,25 @@ def _ckan_datastore(resource_id, limit=100, sort=""):
 # SECTOR: ENERGY
 # ══════════════════════════════════════════════════════════════════════════════
 
-def fetch_ieso_generation_mix():
+def fetch_ieso_generation_mix(now=None):
+    """
+    Power by source, from the IESO's file for the year.
+
+    Each new year's file appears a day or two late, and GitHub's clock (UTC) reaches the new year
+    five hours before Ontario does. On December 31, 2026 the scraper asked for a 2027 file that did
+    not exist, and every generation reading vanished. Early in January last year's file is the backup.
+    """
+    now = now or datetime.utcnow() - timedelta(hours=5)         # IESO runs on Eastern Standard Time
+    first = None
+    for year in ([now.year, now.year - 1] if now.timetuple().tm_yday < 12 else [now.year]):
+        out = _generation_mix(year)
+        if out[0]["status"] != "error":
+            return out
+        first = first or out
+    return first
+
+
+def _generation_mix(year):
     """
     IESO GenOutputbyFuelHourly — annual XML.
 
@@ -305,7 +323,6 @@ def fetch_ieso_generation_mix():
     _IESO_GENERATOR_CACHE is populated with fuel-level records here;
     true per-generator breakdown can be added from GenOutputCapability later.
     """
-    year = date.today().strftime("%Y")
     url = f"https://reports-public.ieso.ca/public/GenOutputbyFuelHourly/PUB_GenOutputbyFuelHourly_{year}.xml"
 
     try:
