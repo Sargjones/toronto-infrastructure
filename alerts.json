@@ -29,10 +29,10 @@
   "Grocery Prices, Yearly Change": "ok",
   "All Prices, Yearly Change": "ok",
   "Pearson Weather Impact": "ok",
-  "TTC Subway Service Status": "ok",
+  "TTC Subway Service Status": "warn",
   "CN Freight Labour Risk": "warn",
   "CPKC Freight Labour Risk": "ok",
-  "Air Quality (AQHI)": "ok",
+  "Air Quality (AQHI)": "warn",
   "Bank of Canada Policy Rate": "ok",
   "CAD/USD Exchange Rate": "warn",
   "Toronto Unemployment Rate": "ok",
@@ -135,6 +135,28 @@
    "to": "ok",
    "reading": "5,338 MW in the hour ending 18:00",
    "why": ""
+  },
+  {
+   "at": "2027-01-01T02:32:14+00:00",
+   "indicator": "TTC Subway Service Status",
+   "name": "Subway",
+   "slug": "subway",
+   "sector": "transport_logistics",
+   "from": "ok",
+   "to": "warn",
+   "reading": "1",
+   "why": "Partial TTC subway disruption — segment delay or shuttle operation"
+  },
+  {
+   "at": "2027-01-01T02:32:14+00:00",
+   "indicator": "Air Quality (AQHI)",
+   "name": "Air quality",
+   "slug": "air-quality",
+   "sector": "environment",
+   "from": "ok",
+   "to": "warn",
+   "reading": "4 AQHI (1-10+)",
+   "why": "Moderate risk — AQHI 4-6"
   }
  ],
  "follow": [
