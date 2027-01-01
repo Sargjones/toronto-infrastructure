@@ -1,5 +1,5 @@
 {
-  "checked_at": "2027-01-01T14:27:42.086414Z",
+  "checked_at": "2027-01-01T23:14:58.894517Z",
   "stuck": [],
   "recheck_due": [],
   "failed": [],
@@ -16,6 +16,10 @@
     {
       "indicator": "Wastewater Signal — RSV",
       "body": "Wastewater Signal — RSV is at alert level.\n\nReading: 3 High\nWhy: RSV at High in Toronto wastewater\nBoard: https://data.criticalto.ca/#sector-health\nSource: https://health-infobase.canada.ca/api/wastewater/table/wastewater_trend"
+    },
+    {
+      "indicator": "Pearson Weather Impact",
+      "body": "Pearson Weather Impact is at alert level.\n\nReading: 3 (LIFR)\nWhy: LIFR conditions at Pearson — severe weather impact\nBoard: https://data.criticalto.ca/#sector-transport_logistics\nSource: https://aviationweather.gov/api/data/metar?ids=CYYZ&format=json"
     }
   ]
 }

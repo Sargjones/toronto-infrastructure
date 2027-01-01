@@ -28,8 +28,8 @@
   "Shelter Occupancy": "ok",
   "Grocery Prices, Yearly Change": "ok",
   "All Prices, Yearly Change": "ok",
-  "Pearson Weather Impact": "ok",
-  "TTC Subway Service Status": "ok",
+  "Pearson Weather Impact": "alert",
+  "TTC Subway Service Status": "warn",
   "CN Freight Labour Risk": "warn",
   "CPKC Freight Labour Risk": "ok",
   "Air Quality (AQHI)": "ok",
@@ -190,6 +190,28 @@
    "to": "warn",
    "reading": "153.9 ¢/L",
    "why": "Fuel price elevated — above 150¢/L"
+  },
+  {
+   "at": "2027-01-01T23:15:05+00:00",
+   "indicator": "Pearson Weather Impact",
+   "name": "Weather at Pearson",
+   "slug": "weather-at-pearson",
+   "sector": "transport_logistics",
+   "from": "ok",
+   "to": "alert",
+   "reading": "3 (LIFR)",
+   "why": "LIFR conditions at Pearson — severe weather impact"
+  },
+  {
+   "at": "2027-01-01T23:15:05+00:00",
+   "indicator": "TTC Subway Service Status",
+   "name": "Subway",
+   "slug": "subway",
+   "sector": "transport_logistics",
+   "from": "ok",
+   "to": "warn",
+   "reading": "1",
+   "why": "Partial TTC subway disruption — segment delay or shuttle operation"
   }
  ],
  "follow": [
