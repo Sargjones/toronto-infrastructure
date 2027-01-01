@@ -360,6 +360,17 @@ def pump_prices(text, today):
     return out
 
 
+def toronto_day(stamp, fallback):
+    """The Toronto date, as YYYYMMDD, of a run. GitHub's clock (UTC) is four or five hours ahead,
+    so an evening run used to be filed under the next day: 9:32 p.m. on December 31 became January 1."""
+    try:
+        from zoneinfo import ZoneInfo
+        t = datetime.fromisoformat(str(stamp)[:19]).replace(tzinfo=ZoneInfo("UTC"))
+        return t.astimezone(ZoneInfo("America/Toronto")).strftime("%Y%m%d")
+    except ValueError:
+        return fallback
+
+
 def write_history(folder=".", get=None):
     path = os.path.join(folder, "tii_history.json")
     try:                                    # keep the last good series if a source is down
@@ -377,12 +388,15 @@ def write_history(folder=".", get=None):
             continue
         try:
             with open(path, encoding="utf-8") as f:
-                rows = {r["indicator"]: r for r in json.load(f)["results"]}
+                run = json.load(f)
+            rows = {r["indicator"]: r for r in run["results"]}
         except (OSError, ValueError, KeyError):
             continue
-        day = m.group(1)
+        day = toronto_day(run.get("run_timestamp"), m.group(1))
         days[day] = [rows[k].get("value") if k in rows and day >= GOOD_FROM.get(k, "") else None
                      for k in HISTORY]
+        if status and status[-1][0] == day:      # a later run on the same Toronto day replaces the earlier one
+            status.pop()
         status.append((day, {k: r.get("status") for k, r in rows.items()}))
     # The day each current warning or alert began. Days with no reading do not break the run.
     since = {}

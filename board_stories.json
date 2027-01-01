@@ -198,7 +198,7 @@
         ],
         [
           "Gas has not jumped since Pickering shut down",
-          "At midnight, gas averaged about 5,400 MW in August, 4,500 MW in September, and 4,300 MW from October to December. It was about 1,800 MW in May. Midnight is only one hour of the day. Every hour is in the day by day story."
+          "Counting every hour, gas averaged about 5,800 MW in August, 4,900 MW in September, and 4,400 to 4,600 MW from October to December. In December 2025, with Pickering running, it averaged about 5,200 MW. Weather, wind and imports change it too, so this is not proof on its own."
         ],
         [
           "Why gas has grown",
@@ -338,8 +338,9 @@
       "short": "See every hour of the past year. Pick a day, compare it with a usual one, and see what might explain the difference: a holiday, the weather, or the sun.",
       "say": "Power use has a rhythm: low before dawn, up in the morning, highest around supper. When a day breaks the pattern, something happened. Pick a day to see how it compared.",
       "notes": {
-        "2026-12-24": "It was 14.5 °C around 3 a.m., then fell below freezing by night, with gusts of 71 km/h. The warm night helps explain the low use before dawn. The falling temperature may be why use kept climbing past 9 a.m. Many people were also off work. We cannot separate the two.",
-        "2026-12-28": "Boxing Day fell on a Saturday, so many workplaces, the banks and the stock market were closed this Monday. Stores were open. The 9 a.m. high was about 4% below Tuesday’s and 6% below Wednesday’s."
+        "2026-12-24": "The weather explains most of this day. It was 15 °C at 7 a.m. and 6 °C by 11 a.m., with gusts of 71 km/h, and it reached freezing by evening. It was also dark: solar farms made almost nothing. So the warm night fits the low use before dawn, and the sudden cold fits the climb that went on past 9 a.m. Many people were also off work, and that cannot be separated out. The same wind turned the turbines: wind farms averaged 4,300 MW, and gas never went above 1,422 MW.",
+        "2026-12-28": "Boxing Day fell on a Saturday, so many workplaces, the banks and the stock market were closed this Monday. Stores were open. The 9 a.m. high was about 4% below Tuesday’s and 6% below Wednesday’s.",
+        "2026-12-30": "Sun helps explain the deep dip at midday. Solar farms made up to 318 MW at noon, far more than on December 24. Rooftop panels do not show in these figures, but on a sunny day they cut what homes and businesses take from the grid."
       },
       "sources": [
         [

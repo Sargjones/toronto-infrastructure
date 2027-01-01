@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toronto board | CriticalTO</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta name="description" content="Live readings on the systems Toronto depends on: power, water, health, food, transport, air, money and public safety.">
 <meta property="og:title" content="Toronto board | CriticalTO"><meta property="og:description" content="Live readings on the systems Toronto depends on."><meta property="og:type" content="website">
-<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Figtree:wght@400;500;600&display=swap">
 <style>
 /* Everything is sized in rem. The root grows on windows wider than about 1440px, so pages fill the same share of any screen. */
@@ -185,7 +185,7 @@ const glow=(p,ex,ey,w,h,pad)=>{const k='g'+Math.random().toString(36).slice(2);r
 const DAYS={'Pearson Weather Impact':1,'TTC Subway Service Status':1};
 const cap=q=>q.kind==='month'&&q.p.length>30?'Monthly, past five years':CAP[q.kind]||'';
 function under(r){const n=r.indicator,q=past_(n);if(q){const p=pw(q.p,220,38,3,q.kind==='step'),z=q.p.at(-1);return glow(p,p.X(z[0]),p.Y(z[1]),220,38,3)+`<span class="c num">${cap(q)}: ${E(val({...r,value:Math.min(...q.p.map(x=>x[1]))})[0])} to ${E(val({...r,value:Math.max(...q.p.map(x=>x[1]))})[0])}</span>`}
-if(DAYS[n]&&H&&H.fields.includes(n)){const c=H.fields.indexOf(n),end=(D.run_timestamp||'').slice(0,10),L=[];for(let i=59;i>=0;i--){const k=new Date(Date.parse(end)-i*864e5).toISOString().slice(0,10).replace(/-/g,'');L.push(H.days[k]?H.days[k][c]:null)}const bad=L.filter(v=>v>0).length,ok=L.filter(v=>v!=null).length;if(ok>30)return`<span class="dy" aria-hidden="true">${L.map(v=>`<i class="${v==null?'na':v?'d'+Math.min(3,v):''}"></i>`).join('')}</span><span class="c">${bad?`Affected on ${bad} of ${ok} daily checks`:`Clear on all ${ok} daily checks`}</span>`}
+if(DAYS[n]&&H&&H.fields.includes(n)){const c=H.fields.indexOf(n),end=new Date(D.run_timestamp||Date.now()).toLocaleDateString('en-CA',{timeZone:'America/Toronto'}),L=[];for(let i=59;i>=0;i--){const k=new Date(Date.parse(end)-i*864e5).toISOString().slice(0,10).replace(/-/g,'');L.push(H.days[k]?H.days[k][c]:null)}const bad=L.filter(v=>v>0).length,ok=L.filter(v=>v!=null).length;if(ok>30)return`<span class="dy" aria-hidden="true">${L.map(v=>`<i class="${v==null?'na':v?'d'+Math.min(3,v):''}"></i>`).join('')}</span><span class="c">${bad?`Affected on ${bad} of ${ok} daily checks`:`Clear on all ${ok} daily checks`}</span>`}
 const s=spark(n);if(s){const q=ser(n).map(x=>x[1]),f=v=>val({...r,value:v})[0];return s+`<span class="c num">Since ${MON[+ser(n)[0][0].slice(4,6)-1]}: ${E(f(Math.min(...q)))} to ${E(f(Math.max(...q)))}</span>`};
 const f=r.pending_alert?'One check read this as an alert. A second check comes first.':FACT[n]&&FACT[n](r);return(SHARE.includes(n)?`<span class="sh"><i style="width:${Math.min(100,r.value)}%"></i></span>`:'')+(f?`<span class="x">${E(f)}</span>`:'')}
 const id=r=>R.indexOf(r),tile=r=>{const t=/[a-z]{3}/i.test(val(r)[0]);return`<button class="t ${S(r)}" data-r="${id(r)}"><span class="n">${E(nm(r))}</span><span class="v num${t?' txt':''}">${vh(r)}</span>${r.value==null?'<span class="x">The source did not give a usable figure</span>':under(r)}<span class="f">${lab(r)}<span>${E(asof(r))}</span></span></button>`};
