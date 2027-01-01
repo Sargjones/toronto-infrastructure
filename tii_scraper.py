@@ -93,9 +93,11 @@ THRESHOLDS = [
         "Elevated — above $95/bbl (geopolitical floor, Iran conflict)",
         "Crisis level — above $115/bbl (sustained supply disruption risk)"),
     ("Gas Output (MW)",
-        lambda v: v > 3000, lambda v: v > 5000,
-        "Gas peakers elevated — demand stress signal",
-        "Gas peakers at crisis level — grid under significant stress"),
+        # Judged on the day's highest hour (see "judge_on"). Ontario has about 10,500 MW of gas plants,
+        # so these are roughly 70% and 85%. The old limits, 3,000 and 5,000 MW, were passed on ordinary days.
+        lambda v: v > 7500, lambda v: v > 9000,
+        "Gas plants ran above 7,500 MW, about 70% of what they can make",
+        "Gas plants ran above 9,000 MW, about 85% of what they can make"),
     ("Peak Demand Index",
         lambda v: v > 85,   lambda v: v > 95,
         "Demand elevated — above 85% of 2026 peak",
@@ -219,7 +221,7 @@ def apply_thresholds(result):
     if value is None:
         return result
     try:
-        v = float(value)
+        v = float(result.get("judge_on") or value)
     except (TypeError, ValueError):
         return result
 
@@ -339,6 +341,8 @@ def fetch_ieso_generation_mix():
         hourly_blocks = (last_day.findall(f".//{ns}HourlyData") or
                          last_day.findall(".//HourlyData"))
 
+        gas_hours = {}   # every hour of this day, to find the highest
+
         # Search backwards through hours in this day for populated data.
         # Use local-name matching to bypass namespace prefix issues entirely.
         for hourly in reversed(hourly_blocks):
@@ -379,10 +383,12 @@ def fetch_ieso_generation_mix():
                     continue
 
             if candidate:
-                fuel_totals = candidate
-                latest_hour = hour_num
-                day_str     = candidate_day
-                break  # found populated hour in this day
+                if "GAS" in candidate:
+                    gas_hours[hour_num] = candidate["GAS"]
+                if not fuel_totals:  # the latest hour; keep going only for the gas peak
+                    fuel_totals = candidate
+                    latest_hour = hour_num
+                    day_str     = candidate_day
 
         if fuel_totals:
             break  # found populated day — stop searching
@@ -426,8 +432,8 @@ def fetch_ieso_generation_mix():
                    f"IESO dispatch / pump price (Tier 3).")]
     GAS_NOTE = (
         "Tier 3 — Local real-time delivery. Gas peakers are marginal-cost units dispatched "
-        "when baseload (nuclear/hydro) is insufficient. Output >3,000 MW = demand stress; "
-        ">5,000 MW = grid under significant pressure. Elevated gas dispatch correlates with "
+        "when baseload (nuclear/hydro) is insufficient. Watch above 7,500 MW and alert above "
+        "9,000 MW in the day's highest hour. Elevated gas dispatch correlates with "
         "higher wholesale electricity prices and increased exposure to Tier 1/2 commodity risk."
     )
     for key, (name, unit) in {
@@ -439,8 +445,13 @@ def fetch_ieso_generation_mix():
         "BIOFUEL": ("Biofuel Output (MW)", "MW"),
     }.items():
         notes = (GAS_NOTE + f" {hour_note}") if key == "GAS" else hour_note
-        results.append(_ok(name, round(fuel_totals.get(key, 0), 1), unit,
-                           "IESO GenOutputbyFuelHourly", url, data_date, notes))
+        item = _ok(name, round(fuel_totals.get(key, 0), 1), unit,
+                   "IESO GenOutputbyFuelHourly", url, data_date, notes)
+        if key == "GAS" and gas_hours:
+            top = max(gas_hours, key=gas_hours.get)
+            item["judge_on"], item["judge_hour"] = round(gas_hours[top], 1), top
+            item["notes"] += f" Highest hour: {gas_hours[top]:,.0f} MW, hour ending {top:02d}:00 EST."
+        results.append(item)
     return results
 
 

@@ -112,6 +112,8 @@ def slug(indicator):
 def _reading(r):
     if r.get("display"):
         return r["display"]
+    if r.get("judge_on"):                   # judged on the day's highest hour, so say that one
+        return f"{r['judge_on']:,.0f} {r.get('unit') or ''} in the hour ending {r['judge_hour']}:00"
     v = r.get("value")
     v = f"{v:,}" if isinstance(v, (int, float)) else v
     if r["indicator"].startswith("Wastewater"):
