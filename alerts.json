@@ -44,7 +44,8 @@
   "TPS Uniform Fill Rate": "ok",
   "TPS Community Safety Command Share": "ok",
   "TPS Specialized Operations Command Share": "ok",
-  "Measles Cases": "ok"
+  "Measles Cases": "ok",
+  "Grid Operator Notices": "ok"
  },
  "events": [
   {
@@ -127,11 +128,11 @@
  ],
  "follow": [
   {
-   "slug": "natural-gas",
-   "name": "Natural gas",
-   "indicator": "Gas Output (MW)",
+   "slug": "grid-emergency-notices",
+   "name": "Grid emergency notices",
+   "indicator": "Grid Operator Notices",
    "sector": "energy",
-   "tells": "red"
+   "tells": "both"
   },
   {
    "slug": "share-of-peak-demand",
