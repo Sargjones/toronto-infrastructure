@@ -28,7 +28,7 @@
   "Shelter Occupancy": "ok",
   "Grocery Prices, Yearly Change": "ok",
   "All Prices, Yearly Change": "ok",
-  "Pearson Weather Impact": "alert",
+  "Pearson Weather Impact": "ok",
   "TTC Subway Service Status": "ok",
   "CN Freight Labour Risk": "warn",
   "CPKC Freight Labour Risk": "ok",
@@ -222,6 +222,17 @@
    "from": "warn",
    "to": "ok",
    "reading": "0",
+   "why": ""
+  },
+  {
+   "at": "2027-01-02T12:58:30+00:00",
+   "indicator": "Pearson Weather Impact",
+   "name": "Weather at Pearson",
+   "slug": "weather-at-pearson",
+   "sector": "transport_logistics",
+   "from": "alert",
+   "to": "ok",
+   "reading": "0 (VFR)",
    "why": ""
   }
  ],
