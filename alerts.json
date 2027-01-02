@@ -29,7 +29,7 @@
   "Grocery Prices, Yearly Change": "ok",
   "All Prices, Yearly Change": "ok",
   "Pearson Weather Impact": "alert",
-  "TTC Subway Service Status": "warn",
+  "TTC Subway Service Status": "ok",
   "CN Freight Labour Risk": "warn",
   "CPKC Freight Labour Risk": "ok",
   "Air Quality (AQHI)": "ok",
@@ -212,6 +212,17 @@
    "to": "warn",
    "reading": "1",
    "why": "Partial TTC subway disruption — segment delay or shuttle operation"
+  },
+  {
+   "at": "2027-01-02T04:44:20+00:00",
+   "indicator": "TTC Subway Service Status",
+   "name": "Subway",
+   "slug": "subway",
+   "sector": "transport_logistics",
+   "from": "warn",
+   "to": "ok",
+   "reading": "0",
+   "why": ""
   }
  ],
  "follow": [
